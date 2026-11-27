@@ -1,0 +1,257 @@
+{
+ "n_train": 49600,
+ "n_test": 12400,
+ "curve": [
+  {
+   "n": 3000,
+   "trees_ac_within_5pct": 0.29760438056125943,
+   "trees_ac_median_pct": 8.737543880273094,
+   "trees_comfort_within_3": 0.9439516129032258,
+   "nn_ac_within_5pct": 0.23449691991786448,
+   "nn_ac_median_pct": 11.331551109054272,
+   "nn_comfort_within_3": 0.9337903225806452
+  },
+  {
+   "n": 6000,
+   "trees_ac_within_5pct": 0.39863107460643393,
+   "trees_ac_median_pct": 6.5974847516098265,
+   "trees_comfort_within_3": 0.9603225806451613,
+   "nn_ac_within_5pct": 0.38521560574948666,
+   "nn_ac_median_pct": 6.811792299135072,
+   "nn_comfort_within_3": 0.977741935483871
+  },
+  {
+   "n": 12000,
+   "trees_ac_within_5pct": 0.5096509240246406,
+   "trees_ac_median_pct": 4.886252294397715,
+   "trees_comfort_within_3": 0.977983870967742,
+   "nn_ac_within_5pct": 0.4833675564681725,
+   "nn_ac_median_pct": 5.18009223266658,
+   "nn_comfort_within_3": 0.9908064516129033
+  },
+  {
+   "n": 25000,
+   "trees_ac_within_5pct": 0.6517453798767967,
+   "trees_ac_median_pct": 3.4901998830688488,
+   "trees_comfort_within_3": 0.9857258064516129,
+   "nn_ac_within_5pct": 0.7789185489390829,
+   "nn_ac_median_pct": 2.748361192879768,
+   "nn_comfort_within_3": 0.9960483870967742
+  },
+  {
+   "n": 49600,
+   "trees_ac_within_5pct": 0.7430527036276523,
+   "trees_ac_median_pct": 2.81821615313025,
+   "trees_comfort_within_3": 0.9911290322580645,
+   "nn_ac_within_5pct": 0.7928815879534565,
+   "nn_ac_median_pct": 2.6314501417014444,
+   "nn_comfort_within_3": 0.9981451612903226
+  }
+ ],
+ "trees": {
+  "test": {
+   "cooling_ac_within_5pct": 0.7430527036276523,
+   "cooling_ac_p90_pct": 8.359215051399396,
+   "cooling_ac_median_pct": 2.81821615313025,
+   "cooling_mixed_p90_kwh_m2": 1.3726745518366172,
+   "monthly_ac_within_8pct": 0.7977526408714127,
+   "comfort_within_3pts": 0.9911290322580645,
+   "comfort_p90_pts": 1.0191243208448029,
+   "peak_within_10pct": 0.9749189395384322,
+   "peak_p90_pct": 6.422386774365678,
+   "rank_cooling": 0.9953104291976757,
+   "rank_comfort": 0.9977689954105049,
+   "r2_gain_roof": 0.9988258712842509,
+   "r2_gain_air": 0.9984113950722665,
+   "r2_wall_side_a": 0.9937129372165877,
+   "r2_window_solar_side_a": 0.9946698237859484,
+   "r2_fans_year": 0.9981237957372895,
+   "r2_max_indoor_c": 0.9973989183903647
+  },
+  "homes": {
+   "cooling_ac_within_5pct": 0.9333333333333333,
+   "cooling_ac_p90_pct": 4.437341479347504,
+   "cooling_ac_median_pct": 1.9007672374151332,
+   "cooling_mixed_p90_kwh_m2": 0.6994044148136682,
+   "monthly_ac_within_8pct": 0.8746177370030581,
+   "comfort_within_3pts": 1.0,
+   "comfort_p90_pts": 1.2240232996839469,
+   "peak_within_10pct": 1.0,
+   "peak_p90_pct": 5.065416919680614,
+   "rank_cooling": 0.9964518349838479,
+   "rank_comfort": 1.0,
+   "r2_gain_roof": 0.9981273759466698,
+   "r2_gain_air": 0.9950066065306611,
+   "r2_wall_side_a": 0.9935447506048686,
+   "r2_window_solar_side_a": 0.9661913224390658,
+   "r2_fans_year": 0.9941575248637762,
+   "r2_max_indoor_c": 0.9984726571291197
+  },
+  "stage1": {
+   "peak_within_10pct": 0.7027391975308642,
+   "peak_median_bias_pct": 7.560812003931998,
+   "cooling_ac_within_5pct": 0.798804012345679,
+   "cooling_ac_median_bias_pct": 1.7057713226504623,
+   "cooling_ac_p90_pct": 6.695341767185206,
+   "comfort_within_3pts": 0.9994212962962963,
+   "rank_cooling": 0.9969801324503311
+  },
+  "directions": {
+   "lower glass SHGC": [
+    100,
+    1.0
+   ],
+   "white roof (absorptance 0.25)": [
+    77,
+    1.0
+   ],
+   "AC setpoint 2 \u00b0C higher": [
+    71,
+    1.0
+   ],
+   "two more occupants": [
+    75,
+    1.0
+   ],
+   "lighting 2 W/m\u00b2 lower": [
+    64,
+    1.0
+   ],
+   "AC all day instead of nights": [
+    32,
+    1.0
+   ],
+   "smaller windows (-0.1 each)": [
+    51,
+    1.0
+   ],
+   "lighter wall colour": [
+    89,
+    1.0
+   ],
+   "add a 0.9 m chajja": [
+    34,
+    1.0
+   ],
+   "add a 0.9 m chajja: window sun": [
+    40,
+    1.0
+   ],
+   "insulate a darker roof (U 0.5)": [
+    29,
+    1.0
+   ],
+   "white roof: hottest indoor (fans only)": [
+    17,
+    1.0
+   ]
+  }
+ },
+ "nn": {
+  "test": {
+   "cooling_ac_within_5pct": 0.9620807665982204,
+   "cooling_ac_p90_pct": 3.532604521230901,
+   "cooling_ac_median_pct": 1.2703194653873033,
+   "cooling_mixed_p90_kwh_m2": 0.6667058130031016,
+   "monthly_ac_within_8pct": 0.9695663883652034,
+   "comfort_within_3pts": 0.9994354838709677,
+   "comfort_p90_pts": 0.3881995357864909,
+   "peak_within_10pct": 0.9851230211710853,
+   "peak_p90_pct": 5.881807452023471,
+   "rank_cooling": 0.9992353960648385,
+   "rank_comfort": 0.9998725140234574,
+   "r2_gain_roof": 0.9979316522470513,
+   "r2_gain_air": 0.9993586464017059,
+   "r2_wall_side_a": 0.9983433358461586,
+   "r2_window_solar_side_a": 0.9974147910019053,
+   "r2_fans_year": 0.9932086832619423,
+   "r2_max_indoor_c": 0.9989108661571983
+  },
+  "homes": {
+   "cooling_ac_within_5pct": 1.0,
+   "cooling_ac_p90_pct": 1.406663235957517,
+   "cooling_ac_median_pct": 0.8714144137228481,
+   "cooling_mixed_p90_kwh_m2": 0.23480955931758807,
+   "monthly_ac_within_8pct": 0.9847094801223242,
+   "comfort_within_3pts": 1.0,
+   "comfort_p90_pts": 0.5403799269640233,
+   "peak_within_10pct": 1.0,
+   "peak_p90_pct": 8.70264174055743,
+   "rank_cooling": 1.0,
+   "rank_comfort": 1.0,
+   "r2_gain_roof": 0.9989082300298575,
+   "r2_gain_air": 0.9974869518569156,
+   "r2_wall_side_a": 0.997565405534414,
+   "r2_window_solar_side_a": 0.9938566027524677,
+   "r2_fans_year": 0.9808909253941498,
+   "r2_max_indoor_c": 0.999417386179206
+  },
+  "stage1": {
+   "peak_within_10pct": 0.8005401234567902,
+   "peak_median_bias_pct": 7.0534493601781625,
+   "cooling_ac_within_5pct": 0.9889081790123457,
+   "cooling_ac_median_bias_pct": 1.215408570375988,
+   "cooling_ac_p90_pct": 3.2808491241629034,
+   "comfort_within_3pts": 1.0,
+   "rank_cooling": 0.9999470198675496
+  },
+  "directions": {
+   "lower glass SHGC": [
+    100,
+    1.0
+   ],
+   "white roof (absorptance 0.25)": [
+    77,
+    1.0
+   ],
+   "AC setpoint 2 \u00b0C higher": [
+    71,
+    1.0
+   ],
+   "two more occupants": [
+    75,
+    1.0
+   ],
+   "lighting 2 W/m\u00b2 lower": [
+    64,
+    1.0
+   ],
+   "AC all day instead of nights": [
+    32,
+    1.0
+   ],
+   "smaller windows (-0.1 each)": [
+    51,
+    1.0
+   ],
+   "lighter wall colour": [
+    89,
+    1.0
+   ],
+   "add a 0.9 m chajja": [
+    34,
+    1.0
+   ],
+   "add a 0.9 m chajja: window sun": [
+    40,
+    1.0
+   ],
+   "insulate a darker roof (U 0.5)": [
+    29,
+    1.0
+   ],
+   "white roof: hottest indoor (fans only)": [
+    17,
+    1.0
+   ]
+  }
+ },
+ "uncertainty": {
+  "spread_p90_log": 0.04849741634096279,
+  "err_median_confident": 1.21958427206416,
+  "err_median_uncertain": 1.8025240509701996,
+  "within5_confident": 0.9706419227258899,
+  "within5_uncertain": 0.8850889192886456
+ },
+ "export_mb": 2.336928
+}
