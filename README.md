@@ -4,6 +4,8 @@ A browser game in which players redesign a two-storey Bengaluru home to be **net
 
 **Play:** double-click `play.bat` (Windows), or run `python -m http.server 8000` inside `game/` and open <http://localhost:8000>. Full instructions: [docs/SETUP.md](docs/SETUP.md).
 
+**New: design check (stage 2).** Double-click `tool.bat` to describe *any* box-shaped Bengaluru home and get instant results from a model trained on EnergyPlus simulations. See [docs/STAGE2_BLR_PLAN.md](docs/STAGE2_BLR_PLAN.md) and [surrogate/](surrogate/).
+
 ## What's in the game
 
 - A realistic 3D house that matches the simulated building exactly, with the real sun for any month and time, moving shadows, sun path, compass, and camera presets.
@@ -35,6 +37,8 @@ A browser game in which players redesign a two-storey Bengaluru home to be **net
 | `game/` | The browser game: a static website with no backend |
 | `docs/` | Guides, assumptions and findings |
 | `prototype/` | The original single-file prototype, kept for reference |
+| `tool/` | The design-check tool: a static website running the trained model |
+| `surrogate/` | Stage 2: training data, model training, one report per task |
 
 ## Built with
 

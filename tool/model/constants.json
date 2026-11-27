@@ -1,0 +1,775 @@
+{
+ "inputs": {
+  "area": {
+   "range": [
+    60,
+    500
+   ]
+  },
+  "floors": {
+   "choices": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "aspect": {
+   "range": [
+    1.0,
+    3.0
+   ]
+  },
+  "orientation": {
+   "range": [
+    0,
+    180
+   ]
+  },
+  "wwr_n": {
+   "range": [
+    0.05,
+    0.45
+   ]
+  },
+  "wwr_s": {
+   "range": [
+    0.05,
+    0.45
+   ]
+  },
+  "wwr_e": {
+   "range": [
+    0.05,
+    0.45
+   ]
+  },
+  "wwr_w": {
+   "range": [
+    0.05,
+    0.45
+   ]
+  },
+  "glass_u": {
+   "range": [
+    1.5,
+    5.8
+   ]
+  },
+  "glass_shgc": {
+   "range": [
+    0.2,
+    0.85
+   ]
+  },
+  "shading": {
+   "choices": [
+    "none",
+    "overhang",
+    "louvres"
+   ]
+  },
+  "chajja_depth": {
+   "range": [
+    0.3,
+    1.2
+   ]
+  },
+  "wall_u": {
+   "range": [
+    0.4,
+    3.0
+   ]
+  },
+  "wall_heat_capacity": {
+   "range": [
+    20,
+    550
+   ]
+  },
+  "wall_abs": {
+   "range": [
+    0.3,
+    0.8
+   ]
+  },
+  "roof_u": {
+   "range": [
+    0.4,
+    3.25
+   ]
+  },
+  "roof_abs": {
+   "range": [
+    0.2,
+    0.8
+   ]
+  },
+  "ach": {
+   "range": [
+    0.3,
+    1.5
+   ]
+  },
+  "cooling": {
+   "choices": [
+    "ac",
+    "mixed",
+    "nv"
+   ]
+  },
+  "setpoint": {
+   "range": [
+    22,
+    28
+   ]
+  },
+  "ac_hours": {
+   "choices": [
+    "nights",
+    "nights_afternoons",
+    "all_day"
+   ]
+  },
+  "openable": {
+   "range": [
+    0.2,
+    0.8
+   ]
+  },
+  "occupants": {
+   "choices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "lighting_w_m2": {
+   "range": [
+    2,
+    8
+   ]
+  }
+ },
+ "rules": {
+  "footprint_m2": [
+   30,
+   250
+  ],
+  "m2_per_person": [
+   10,
+   150
+  ],
+  "shgc_max": [
+   [
+    2.2,
+    0.62
+   ],
+   [
+    3.5,
+    0.78
+   ],
+   [
+    99,
+    0.85
+   ]
+  ],
+  "light_wall_c": 80,
+  "light_wall_max_u": 1.0
+ },
+ "geometry": {
+  "floor_to_floor_m": 3.0,
+  "window_height_m": 1.5,
+  "window_spacing_m": 5.0,
+  "wwr_tie_break": "long"
+ },
+ "ac_hours": {
+  "nights": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "nights_afternoons": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "all_day": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "mixed_setpoint": 28,
+ "schedules": {
+  "occupancy": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0.8,
+   0.5,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.5,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   1,
+   1
+  ],
+  "lighting": [
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.3,
+   0.2,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.6,
+   0.9,
+   0.9,
+   0.9,
+   0.5,
+   0.15
+  ],
+  "equipment": [
+   0.2,
+   0.2,
+   0.2,
+   0.2,
+   0.2,
+   0.2,
+   0.6,
+   0.6,
+   0.6,
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.3
+  ]
+ },
+ "equipment_w_m2": 3.0,
+ "per_m2_targets": [
+  "cooling_m1",
+  "cooling_m2",
+  "cooling_m3",
+  "cooling_m4",
+  "cooling_m5",
+  "cooling_m6",
+  "cooling_m7",
+  "cooling_m8",
+  "cooling_m9",
+  "cooling_m10",
+  "cooling_m11",
+  "cooling_m12",
+  "cooling_year",
+  "heating_year",
+  "fans_year",
+  "gain_roof",
+  "gain_air",
+  "gain_window_conduction",
+  "wall_end_a",
+  "wall_side_a",
+  "wall_end_b",
+  "wall_side_b",
+  "window_solar_end_a",
+  "window_solar_side_a",
+  "window_solar_end_b",
+  "window_solar_side_b"
+ ],
+ "days_in_month": [
+  31,
+  28,
+  31,
+  30,
+  31,
+  30,
+  31,
+  31,
+  30,
+  31,
+  30,
+  31
+ ],
+ "ac_efficiency": {
+  "3star": {
+   "label": "3-star split",
+   "cop": 3.5
+  },
+  "5star": {
+   "label": "5-star split",
+   "cop": 4.5
+  },
+  "inverter": {
+   "label": "Best inverter",
+   "cop": 5.5
+  }
+ },
+ "solar": {
+  "kwh_per_kwp_monthly": [
+   147.0,
+   148.0,
+   163.0,
+   143.7,
+   131.2,
+   105.1,
+   91.5,
+   100.9,
+   105.5,
+   120.0,
+   108.9,
+   117.9
+  ],
+  "kwp_per_m2": 0.2,
+  "usable_roof_fraction": 0.5455
+ },
+ "tariff_rs_per_kwh": 7.0,
+ "grid_kg_co2_per_kwh": 0.71,
+ "walls": [
+  {
+   "label": "Burnt clay brick 230 mm, plastered",
+   "wall_u": 2.05,
+   "wall_heat_capacity": 395.0,
+   "wall_abs": 0.525
+  },
+  {
+   "label": "Exposed brick 230 mm",
+   "wall_u": 2.05,
+   "wall_heat_capacity": 395.0,
+   "wall_abs": 0.7
+  },
+  {
+   "label": "Solid concrete block 200 mm",
+   "wall_u": 2.5,
+   "wall_heat_capacity": 365.0,
+   "wall_abs": 0.525
+  },
+  {
+   "label": "Hollow concrete block 200 mm",
+   "wall_u": 2.3,
+   "wall_heat_capacity": 250.0,
+   "wall_abs": 0.525
+  },
+  {
+   "label": "Fly ash brick 230 mm",
+   "wall_u": 2.1,
+   "wall_heat_capacity": 365.0,
+   "wall_abs": 0.525
+  },
+  {
+   "label": "AAC block 200 mm, light paint",
+   "wall_u": 0.825,
+   "wall_heat_capacity": 142.5,
+   "wall_abs": 0.375
+  },
+  {
+   "label": "Rammed earth 300 mm",
+   "wall_u": 2.1,
+   "wall_heat_capacity": 505.0,
+   "wall_abs": 0.65
+  },
+  {
+   "label": "Compressed earth block (CSEB) 230 mm",
+   "wall_u": 2.3,
+   "wall_heat_capacity": 420.0,
+   "wall_abs": 0.65
+  }
+ ],
+ "roofs": [
+  {
+   "label": "Bare RCC slab, grey",
+   "roof_u": 3.25,
+   "roof_abs": 0.725
+  },
+  {
+   "label": "RCC + brick-bat coba",
+   "roof_u": 2.2,
+   "roof_abs": 0.675
+  },
+  {
+   "label": "RCC + white reflective coat",
+   "roof_u": 2.625,
+   "roof_abs": 0.3
+  },
+  {
+   "label": "RCC + insulation (XPS/PUF)",
+   "roof_u": 0.675,
+   "roof_abs": 0.5
+  }
+ ],
+ "glass": [
+  {
+   "label": "Single clear",
+   "glass_u": 5.8,
+   "glass_shgc": 0.8
+  },
+  {
+   "label": "Single tinted",
+   "glass_u": 5.8,
+   "glass_shgc": 0.6
+  },
+  {
+   "label": "Single reflective",
+   "glass_u": 5.5,
+   "glass_shgc": 0.35
+  },
+  {
+   "label": "Double clear",
+   "glass_u": 2.85,
+   "glass_shgc": 0.685
+  },
+  {
+   "label": "Double low-e",
+   "glass_u": 1.8,
+   "glass_shgc": 0.335
+  }
+ ],
+ "start_designs": {
+  "game_house": {
+   "label": "The game's house: 220 m², G+1, brick, AC 24 °C (developer's draft)",
+   "area": 220.0,
+   "floors": 2,
+   "aspect": 2.0454545454545454,
+   "orientation": 0,
+   "wwr_n": 0.4,
+   "wwr_s": 0.4,
+   "wwr_e": 0.3,
+   "wwr_w": 0.3,
+   "glass_u": 5.8,
+   "glass_shgc": 0.82,
+   "shading": "none",
+   "chajja_depth": 0.6,
+   "wall_u": 2.126555377137712,
+   "wall_heat_capacity": 386.12896,
+   "wall_abs": 0.7,
+   "roof_u": 3.25,
+   "roof_abs": 0.7,
+   "ach": 0.75,
+   "cooling": "ac",
+   "setpoint": 24,
+   "ac_hours": "nights_afternoons",
+   "openable": 0.5,
+   "occupants": 4,
+   "lighting_w_m2": 5.0
+  },
+  "site_30x40_g1": {
+   "label": "30x40 ft site, G+1 family house, brick or concrete block, chajjas, fans or bedroom AC",
+   "area": 156.1916,
+   "floors": 2,
+   "aspect": 1.2453,
+   "orientation": 82.7726,
+   "wwr_n": 0.2021,
+   "wwr_s": 0.1294,
+   "wwr_e": 0.1783,
+   "wwr_w": 0.211,
+   "glass_u": 5.8,
+   "glass_shgc": 0.7815,
+   "shading": "overhang",
+   "chajja_depth": 0.515,
+   "wall_u": 1.9981,
+   "wall_heat_capacity": 396.5314,
+   "wall_abs": 0.4589,
+   "roof_u": 3.25,
+   "roof_abs": 0.7921,
+   "ach": 1.0523,
+   "cooling": "nv",
+   "setpoint": 26,
+   "ac_hours": "nights",
+   "openable": 0.5077,
+   "occupants": 5,
+   "lighting_w_m2": 2.5744
+  },
+  "site_20x30_narrow": {
+   "label": "20x30 ft site, G+2 / G+3 narrow house, concrete block, small side windows",
+   "area": 155.0083,
+   "floors": 3,
+   "aspect": 1.36,
+   "orientation": 174.8445,
+   "wwr_n": 0.1529,
+   "wwr_s": 0.1528,
+   "wwr_e": 0.064,
+   "wwr_w": 0.063,
+   "glass_u": 5.8,
+   "glass_shgc": 0.8077,
+   "shading": "overhang",
+   "chajja_depth": 0.5935,
+   "wall_u": 2.4234,
+   "wall_heat_capacity": 263.3877,
+   "wall_abs": 0.5024,
+   "roof_u": 3.25,
+   "roof_abs": 0.7962,
+   "ach": 0.8322,
+   "cooling": "nv",
+   "setpoint": 26,
+   "ac_hours": "nights",
+   "openable": 0.4727,
+   "occupants": 5,
+   "lighting_w_m2": 3.6755
+  },
+  "villa_40x60": {
+   "label": "40x60 ft site, modern G+1 villa, AAC, better glass, deep overhangs, AC evenings",
+   "area": 344.3919,
+   "floors": 2,
+   "aspect": 1.5574,
+   "orientation": 177.6033,
+   "wwr_n": 0.2634,
+   "wwr_s": 0.2586,
+   "wwr_e": 0.3032,
+   "wwr_w": 0.2638,
+   "glass_u": 2.7807,
+   "glass_shgc": 0.6512,
+   "shading": "overhang",
+   "chajja_depth": 0.9207,
+   "wall_u": 0.7209,
+   "wall_heat_capacity": 154.968,
+   "wall_abs": 0.31,
+   "roof_u": 0.6542,
+   "roof_abs": 0.4357,
+   "ach": 0.5659,
+   "cooling": "ac",
+   "setpoint": 23.2434,
+   "ac_hours": "all_day",
+   "openable": 0.3086,
+   "occupants": 6,
+   "lighting_w_m2": 2.2384
+  },
+  "gated_villa_glass": {
+   "label": "gated-community villa, large glazing, double low-e, AAC, cool roof, AC most of the day",
+   "area": 401.3237,
+   "floors": 3,
+   "aspect": 1.9952,
+   "orientation": 69.6327,
+   "wwr_n": 0.4417,
+   "wwr_s": 0.4431,
+   "wwr_e": 0.2612,
+   "wwr_w": 0.2635,
+   "glass_u": 5.7716,
+   "glass_shgc": 0.3133,
+   "shading": "overhang",
+   "chajja_depth": 1.0526,
+   "wall_u": 0.9217,
+   "wall_heat_capacity": 149.6168,
+   "wall_abs": 0.3347,
+   "roof_u": 0.6273,
+   "roof_abs": 0.3636,
+   "ach": 0.59,
+   "cooling": "ac",
+   "setpoint": 22.8108,
+   "ac_hours": "all_day",
+   "openable": 0.3591,
+   "occupants": 7,
+   "lighting_w_m2": 2.344
+  },
+  "compact_older": {
+   "label": "compact single-storey older home, exposed or painted brick, bare roof, leaky, fans only",
+   "area": 67.7573,
+   "floors": 1,
+   "aspect": 1.2791,
+   "orientation": 178.0838,
+   "wwr_n": 0.1006,
+   "wwr_s": 0.1466,
+   "wwr_e": 0.0847,
+   "wwr_w": 0.0631,
+   "glass_u": 5.8,
+   "glass_shgc": 0.7889,
+   "shading": "none",
+   "chajja_depth": 0.45,
+   "wall_u": 2.1398,
+   "wall_heat_capacity": 384.3915,
+   "wall_abs": 0.6893,
+   "roof_u": 3.25,
+   "roof_abs": 0.6819,
+   "ach": 1.4871,
+   "cooling": "nv",
+   "setpoint": 26,
+   "ac_hours": "nights",
+   "openable": 0.4642,
+   "occupants": 3,
+   "lighting_w_m2": 5.4197
+  },
+  "eco_earth": {
+   "label": "eco home: rammed earth or CSEB, deep overhangs, insulated or brick-bat coba roof, fans or mixed",
+   "area": 126.5509,
+   "floors": 1,
+   "aspect": 2.4162,
+   "orientation": 5.1267,
+   "wwr_n": 0.1978,
+   "wwr_s": 0.2103,
+   "wwr_e": 0.1342,
+   "wwr_w": 0.1265,
+   "glass_u": 5.8,
+   "glass_shgc": 0.7803,
+   "shading": "overhang",
+   "chajja_depth": 1.0369,
+   "wall_u": 2.1871,
+   "wall_heat_capacity": 414.7483,
+   "wall_abs": 0.6141,
+   "roof_u": 0.8999,
+   "roof_abs": 0.3153,
+   "ach": 1.0929,
+   "cooling": "nv",
+   "setpoint": 26,
+   "ac_hours": "nights",
+   "openable": 0.7629,
+   "occupants": 4,
+   "lighting_w_m2": 2.409
+  },
+  "builder_g2_rental": {
+   "label": "builder G+2 with rental floors, concrete block, many occupants, some bedroom AC",
+   "area": 367.7304,
+   "floors": 3,
+   "aspect": 1.246,
+   "orientation": 82.7771,
+   "wwr_n": 0.2358,
+   "wwr_s": 0.2466,
+   "wwr_e": 0.1453,
+   "wwr_w": 0.1521,
+   "glass_u": 5.8,
+   "glass_shgc": 0.7901,
+   "shading": "overhang",
+   "chajja_depth": 0.5304,
+   "wall_u": 2.3952,
+   "wall_heat_capacity": 242.288,
+   "wall_abs": 0.5064,
+   "roof_u": 2.2309,
+   "roof_abs": 0.654,
+   "ach": 0.9529,
+   "cooling": "ac",
+   "setpoint": 23.6901,
+   "ac_hours": "nights",
+   "openable": 0.5115,
+   "occupants": 8,
+   "lighting_w_m2": 3.5928
+  },
+  "modern_midsize_mixed": {
+   "label": "newer mid-size house, AAC or fly ash brick, chajjas, mixed-mode (fans first, AC above 28 °C)",
+   "area": 152.0918,
+   "floors": 2,
+   "aspect": 1.4797,
+   "orientation": 172.3873,
+   "wwr_n": 0.2712,
+   "wwr_s": 0.2892,
+   "wwr_e": 0.1969,
+   "wwr_w": 0.1802,
+   "glass_u": 2.9554,
+   "glass_shgc": 0.6933,
+   "shading": "overhang",
+   "chajja_depth": 0.6093,
+   "wall_u": 1.9125,
+   "wall_heat_capacity": 365.9311,
+   "wall_abs": 0.3147,
+   "roof_u": 0.7671,
+   "roof_abs": 0.5152,
+   "ach": 0.665,
+   "cooling": "mixed",
+   "setpoint": 28,
+   "ac_hours": "nights",
+   "openable": 0.6149,
+   "occupants": 4,
+   "lighting_w_m2": 2.1704
+  }
+ }
+}
