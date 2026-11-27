@@ -194,7 +194,7 @@ def make_idf(design: dict, detailed_outputs: bool = False, settings: str = "fast
     add = parts.append
 
     # --- simulation settings (no sizing runs; ideal loads need none) ---
-    add(obj("Version", "26.2"))
+    add(obj("Version", "24.2"))
     add(obj("SimulationControl", "No", "No", "No", "No", "Yes", "No", 1))
     add(obj("Building", "NetZeroHome", 0, "Suburbs", 0.04, 0.4, st["solar"], 25, 6))
     add(obj("ShadowCalculation", "PolygonClipping", "Periodic", st["shadow_days"], 15000))
@@ -291,7 +291,7 @@ def make_idf(design: dict, detailed_outputs: bool = False, settings: str = "fast
     yes_no = lambda b: "Yes" if b else "No"
     add(obj("OutputControl:Files", "No", "No", "No", yes_no(detailed_outputs), yes_no(detailed_outputs), "Yes", "No", "No",
             "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "No",
-            "No", "No", "No", "No", "No", "No", "No"))
+            "No", "No", "No", "No", "No", "No"))  # 32 fields = EnergyPlus 24.2 IDD (26.2 has 33)
     add(obj("Output:SQLite", "Simple"))
     out = lambda key, var, freq: add(obj("Output:Variable", key, var, freq))
     for v in ["Zone Ideal Loads Supply Air Total Cooling Energy", "Zone Ideal Loads Supply Air Total Heating Energy"]:

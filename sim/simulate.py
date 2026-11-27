@@ -21,7 +21,7 @@ import inputs as I
 from epw import DAYS_IN_MONTH, running_mean_by_day
 from make_idf import BASE_DESIGN, CHOICES, building_geometry, design_from_index, index_of, make_idf
 
-ENERGYPLUS = Path(r"C:\EnergyPlusV26-2-0\energyplus.exe")
+ENERGYPLUS = Path(r"C:\EnergyPlusV24-2-0\energyplus.exe")
 J_TO_KWH = 1 / 3.6e6
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
