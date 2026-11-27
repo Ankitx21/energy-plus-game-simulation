@@ -21,7 +21,7 @@ import inputs as I
 from epw import DAYS_IN_MONTH, running_mean_by_day
 from make_idf import BASE_DESIGN, CHOICES, building_geometry, design_from_index, index_of, make_idf
 
-ENERGYPLUS = Path(r"C:\EnergyPlusV26-2-0\energyplus.exe")
+ENERGYPLUS = Path(r"C:\EnergyPlusV24-2-0\energyplus.exe")
 J_TO_KWH = 1 / 3.6e6
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -141,11 +141,13 @@ def parse_results(sql_path: Path, design: dict) -> dict:
     }
 
 
-def run_design(design: dict, workdir: Path, keep: bool = False, timeout: int = 300, settings: str = "fast") -> dict:
-    """Write the IDF, run EnergyPlus, parse the results. Raises SimulationError on failure."""
+def run_design(design: dict, workdir: Path, keep: bool = False, timeout: int = 300, settings: str = "fast",
+               extra_idf: str = "") -> dict:
+    """Write the IDF, run EnergyPlus, parse the results. Raises SimulationError on failure.
+    extra_idf: IDF text appended to the model (e.g. extra Output:Variable requests for checks)."""
     workdir.mkdir(parents=True, exist_ok=True)
     idf = workdir / "in.idf"
-    idf.write_text(make_idf(design, settings=settings), encoding="utf-8")
+    idf.write_text(make_idf(design, settings=settings) + extra_idf, encoding="utf-8")
     t0 = time.perf_counter()
     proc = subprocess.run([str(ENERGYPLUS), "-w", str(I.CITY["weather_file"]), "-d", str(workdir), str(idf)],
                           capture_output=True, text=True, timeout=timeout)

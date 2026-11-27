@@ -31,3 +31,6 @@ Thumbs.db
 # Scratch run folders from simulate.py
 sim/sample/*/
 
+
+# Stage 2a scratch EnergyPlus runs
+surrogate/**/runs/

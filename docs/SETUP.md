@@ -64,11 +64,13 @@ Every design in the game was simulated in advance. You only need this part if yo
 
 ### What you need
 
-1. **Python 3.10 or newer** and the three Python packages:
+1. **Python 3.10 or newer** and the Python packages, in a project environment so they cannot clash with other Python installs (e.g. Anaconda):
    ```
-   pip install -r requirements.txt
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
    ```
-2. **EnergyPlus 26.2** (free) from [energyplus.net](https://energyplus.net/downloads). Install it to the default folder `C:\EnergyPlusV26-2-0\`. If you install it somewhere else (or on Mac/Linux), change the one line `ENERGYPLUS = ...` near the top of [`sim/simulate.py`](../sim/simulate.py).
+   Then run every command below with `.venv\Scripts\python` instead of `python`.
+2. **EnergyPlus 24.2** (free) from [energyplus.net](https://energyplus.net/downloads). Install it to the default folder `C:\EnergyPlusV24-2-0\`. (The stage 1 game data was made with 26.2; 24.2 gives the same results, see [STAGE2_BLR_PLAN.md](STAGE2_BLR_PLAN.md).) If you install it somewhere else (or on Mac/Linux), change the one line `ENERGYPLUS = ...` near the top of [`sim/simulate.py`](../sim/simulate.py).
 3. **Node.js 18 or newer** (free, [nodejs.org](https://nodejs.org)). It is used only for the findings report in step 6.
 
 The Bengaluru weather file is already in `sim/weather/`.

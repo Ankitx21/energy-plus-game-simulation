@@ -1,6 +1,7 @@
 # Stage 2 plan: a trained model for any building, any Indian city
 
 **Status:** proposed, not started. Stage 1 (the Bengaluru game) is complete and tagged `v1.0`.
+**Doing first:** a Bengaluru-only version of this plan, [STAGE2_BLR_PLAN.md](STAGE2_BLR_PLAN.md).
 **Start here** if you are picking the project up on another computer, or in a new Claude session: read this file, then [PLAN.md](../PLAN.md) for how stage 1 was built.
 
 ---
