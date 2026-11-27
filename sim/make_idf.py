@@ -310,7 +310,7 @@ def make_idf_spec(spec: dict, detailed_outputs: bool = False, settings: str = "f
         if fa["window_area"] > 0:
             add(obj("ZoneVentilation:WindandStackOpenArea", f"Vent_{fa['name']}", "House",
                     round(fa["window_area"] * spec["openable"], 3), "WindowsOpenable", "autocalculate",
-                    round(fa["azimuth"], 1), ftf / 2, nv["discharge_coefficient"],
+                    round(fa["azimuth"], 1) % 360, ftf / 2, nv["discharge_coefficient"],
                     nv["open_when_indoor_above_c"], None, max_in, None, nv["open_when_cooler_outside_by_c"], None,
                     -100, None, nv["close_when_outdoor_above_c"], None, 40))
 

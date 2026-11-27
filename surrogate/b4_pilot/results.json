@@ -1,0 +1,170 @@
+{
+ "curve": [
+  {
+   "n": 200,
+   "cooling_ac_within_5pct": 0.11538461538461539,
+   "cooling_ac_p90_pct": 40.845829540441855,
+   "cooling_ac_median_pct": 18.52251983102267,
+   "cooling_mixed_p90_kwh_m2": 6.78284440641935,
+   "monthly_ac_within_8pct": 0.2020389249304912,
+   "comfort_within_3pts": 0.7675,
+   "comfort_p90_pts": 4.01912586252519,
+   "peak_within_10pct": 0.33999999999999997,
+   "peak_p90_pct": 32.80658522035155,
+   "rank_cooling": 0.9416981903690829,
+   "rank_comfort": 0.9264458693892798,
+   "r2_gain_roof": 0.8502754919225818,
+   "r2_gain_air": 0.8126631726232363,
+   "r2_wall_side_a": 0.790332686243976,
+   "r2_window_solar_side_a": 0.7539003796809576,
+   "r2_fans_year": 0.9573921201271625,
+   "r2_max_indoor_c": 0.9200655998186695
+  },
+  {
+   "n": 400,
+   "cooling_ac_within_5pct": 0.17094017094017094,
+   "cooling_ac_p90_pct": 42.4780767521257,
+   "cooling_ac_median_pct": 15.794013564236774,
+   "cooling_mixed_p90_kwh_m2": 7.339172251405435,
+   "monthly_ac_within_8pct": 0.23540315106580167,
+   "comfort_within_3pts": 0.8425,
+   "comfort_p90_pts": 3.671904045324071,
+   "peak_within_10pct": 0.472,
+   "peak_p90_pct": 28.250556919426764,
+   "rank_cooling": 0.9434618137204784,
+   "rank_comfort": 0.9418228226358712,
+   "r2_gain_roof": 0.9514761561839787,
+   "r2_gain_air": 0.9328902401773169,
+   "r2_wall_side_a": 0.8429832143235902,
+   "r2_window_solar_side_a": 0.8529517628996682,
+   "r2_fans_year": 0.9651855576864397,
+   "r2_max_indoor_c": 0.9464380462691573
+  },
+  {
+   "n": 800,
+   "cooling_ac_within_5pct": 0.2564102564102564,
+   "cooling_ac_p90_pct": 32.22193732785941,
+   "cooling_ac_median_pct": 10.972510914708288,
+   "cooling_mixed_p90_kwh_m2": 5.835085751652519,
+   "monthly_ac_within_8pct": 0.34615384615384615,
+   "comfort_within_3pts": 0.92125,
+   "comfort_p90_pts": 2.758860744519363,
+   "peak_within_10pct": 0.5660000000000001,
+   "peak_p90_pct": 21.308760781736314,
+   "rank_cooling": 0.9592833043656068,
+   "rank_comfort": 0.9600634999688726,
+   "r2_gain_roof": 0.974311449827094,
+   "r2_gain_air": 0.9574602203655658,
+   "r2_wall_side_a": 0.9131375179972134,
+   "r2_window_solar_side_a": 0.9099893797531035,
+   "r2_fans_year": 0.9753202281686929,
+   "r2_max_indoor_c": 0.9687933690540822
+  },
+  {
+   "n": 1600,
+   "cooling_ac_within_5pct": 0.2692307692307693,
+   "cooling_ac_p90_pct": 27.63162577303899,
+   "cooling_ac_median_pct": 8.261596100498526,
+   "cooling_mixed_p90_kwh_m2": 4.659191897754194,
+   "monthly_ac_within_8pct": 0.4040778498609824,
+   "comfort_within_3pts": 0.94,
+   "comfort_p90_pts": 2.393796577169272,
+   "peak_within_10pct": 0.6859999999999999,
+   "peak_p90_pct": 16.787719445753275,
+   "rank_cooling": 0.968433697985891,
+   "rank_comfort": 0.9714561414430679,
+   "r2_gain_roof": 0.9898149344250893,
+   "r2_gain_air": 0.979416888957529,
+   "r2_wall_side_a": 0.9464335871486644,
+   "r2_window_solar_side_a": 0.9550576371491287,
+   "r2_fans_year": 0.9824017990258727,
+   "r2_max_indoor_c": 0.9838787692067641
+  }
+ ],
+ "projection": {
+  "cooling_ac_p90_pct": {
+   "slope": -0.20902802121585612,
+   "n_needed": 6465947.18350267
+  },
+  "comfort_p90_pts": {
+   "slope": -0.26551993178458694,
+   "n_needed": 673.3379429510388
+  },
+  "peak_p90_pct": {
+   "slope": -0.33065701404029596,
+   "n_needed": 7983.7844703430455
+  }
+ },
+ "importance_cooling": {
+  "setpoint": 63.8,
+  "cooling": 24.2,
+  "ac_hours": 8.2,
+  "solar_glass_w_per_m2": 0.7,
+  "solar_glass_e_per_m2": 0.6,
+  "roof_abs": 0.5,
+  "wall_abs": 0.3,
+  "ua_wall_per_m2": 0.2,
+  "glass_per_m2": 0.2,
+  "glass_shgc": 0.2
+ },
+ "test_homes": {
+  "cooling_ac_within_5pct": 0.16666666666666666,
+  "cooling_ac_p90_pct": 24.2527567598385,
+  "cooling_ac_median_pct": 12.427101904148204,
+  "cooling_mixed_p90_kwh_m2": 0.6850180194075612,
+  "monthly_ac_within_8pct": 0.2874617737003058,
+  "comfort_within_3pts": 0.984375,
+  "comfort_p90_pts": 1.9603931911734038,
+  "peak_within_10pct": 0.5609756097560976,
+  "peak_p90_pct": 14.79354861142641,
+  "rank_cooling": 0.9753746756341684,
+  "rank_comfort": 0.989824,
+  "r2_gain_roof": 0.9949820838993397,
+  "r2_gain_air": 0.9422828763502372,
+  "r2_wall_side_a": 0.9449621338924084,
+  "r2_window_solar_side_a": 0.8857961084435666,
+  "r2_fans_year": 0.9758638059478872,
+  "r2_max_indoor_c": 0.9863363184801452
+ },
+ "test_homes_by_type": {
+  "builder_g2_rental": {
+   "cooling_err_pct_median": 13.672805845157425,
+   "comfort_err_pts_max": 1.4749099788317181
+  },
+  "compact_older": {
+   "cooling_err_pct_median": null,
+   "comfort_err_pts_max": 2.643383586113245
+  },
+  "eco_earth": {
+   "cooling_err_pct_median": 5.68210335024727,
+   "comfort_err_pts_max": 3.7794656956120747
+  },
+  "gated_villa_glass": {
+   "cooling_err_pct_median": 19.45074141723692,
+   "comfort_err_pts_max": 1.3374897324077182
+  },
+  "modern_midsize_mixed": {
+   "cooling_err_pct_median": 10.673693810780179,
+   "comfort_err_pts_max": 1.6301797129585367
+  },
+  "site_20x30_narrow": {
+   "cooling_err_pct_median": 7.899220641852475,
+   "comfort_err_pts_max": 2.933280019587798
+  },
+  "site_30x40_g1": {
+   "cooling_err_pct_median": 8.584173214140417,
+   "comfort_err_pts_max": 1.6911181165252316
+  },
+  "villa_40x60": {
+   "cooling_err_pct_median": 13.595989759040908,
+   "comfort_err_pts_max": 2.0477166047806037
+  }
+ },
+ "stage1": {
+  "cooling_ac_within_5pct": 0.26186342592592593,
+  "cooling_ac_p90_pct": 23.02233337219578,
+  "cooling_ac_median_bias_pct": -5.662032024091755,
+  "comfort_within_3pts": 0.9880401234567902,
+  "comfort_p90_pts": 1.8470082324712749
+ }
+}
