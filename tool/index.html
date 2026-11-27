@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Zero Builder · Design check · Bengaluru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+</head>
+<body>
+<header class="nav">
+  <span class="logo">
+    <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="22" cy="8" r="5" fill="#ffc233"/><path d="M3 27V14l9-6 9 6v13z" fill="#fff"/><path d="M8 27v-7h8v7" fill="#d9480f"/><path d="M5 15l7-4.6 7 4.6" stroke="#1d1a17" stroke-width="1.6" fill="none"/></svg>
+    Design check <span class="city">Bengaluru homes</span>
+  </span>
+  <span class="sp"></span>
+  <a href="#about">How it works</a>
+</header>
+
+<section class="intro">
+  <p>Describe a home and see, instantly, how much energy it would use, how comfortable it would be and where its heat comes from. Results come from a model trained on <span id="trained">thousands of</span> EnergyPlus simulations of Bengaluru homes.</p>
+  <label class="start">Start from
+    <select id="start"></select>
+  </label>
+</section>
+
+<main class="grid">
+  <form id="inputs" class="inputs" aria-label="Building description" onsubmit="return false"></form>
+  <section class="results" aria-label="Results">
+    <div id="warn" class="warn" role="status" hidden></div>
+    <div class="bar">
+      <button type="button" id="pin">Pin as baseline</button>
+      <span id="pinned" class="mut"></span>
+    </div>
+    <div id="tiles" class="tiles" aria-live="polite"></div>
+    <h2>Electricity through the year</h2>
+    <svg id="monthly" class="chart" role="img" aria-label="Monthly electricity use"></svg>
+    <div class="legend" id="mlegend"></div>
+    <h2>Where the heat comes from <span class="mut small">(yearly heat entering the house)</span></h2>
+    <div id="gains" class="gains"></div>
+    <p id="advice" class="advice"></p>
+  </section>
+</main>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+<section class="about" id="about">
+  <h2>How it works</h2>
+  <p>About <span id="trained2">60,000</span> realistic Bengaluru homes were simulated hour by hour for a typical year with EnergyPlus 24.2. A set of five small neural networks learned to reproduce EnergyPlus from those results, so the answer appears in milliseconds. Where the five networks disagree, a result is marked <b>less certain</b>.</p>
+  <p id="accuracy"></p>
+  <p><b>Good for:</b> comparing design options for box-shaped homes of 1–4 floors in Bengaluru: glass, shading, walls, roof, orientation, window share, cooling choices. <b>Not for:</b> L-shapes and courtyards, shade from trees or neighbours, flats with shared walls, daylight and glare, or predicting an actual bill. Lighting, appliance, solar and bill figures are simple arithmetic on top (tariff ₹7/kWh, no slabs).</p>
+</section>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

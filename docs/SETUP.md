@@ -103,6 +103,23 @@ The option list in `sim/inputs.py` (`OPTIONS`) fixes the order of rows in the re
 
 ---
 
+## Part C: The design-check tool (stage 2)
+
+A second web page for architects and students: describe any box-shaped Bengaluru home (size, floors, window share per facade, glass, walls, roof, cooling, people) and see energy use, comfort, AC size, bill, solar for net zero and where the heat comes from, instantly. It runs a model trained on EnergyPlus results (see [STAGE2_BLR_PLAN.md](STAGE2_BLR_PLAN.md)); no EnergyPlus or internet needed.
+
+**Start it:** double-click **`tool.bat`**, or run `python -m http.server 8001` inside `tool/` and open <http://localhost:8001>. Like the game, it must be opened through a web server.
+
+| Address | What it does |
+|---|---|
+| `index.html` | The tool |
+| `dev/phone.html` | The tool at phone width, for checking the layout |
+
+**Check that the browser model matches Python** (after re-training): `.venv\Scripts\python surrogate\b7_tool\make_reference.py`, then `node tool/dev/check.mjs` (should say ALL PASS). If the input ranges, materials or costs change, also run `.venv\Scripts\python surrogate\b7_tool\export_constants.py`.
+
+**Put it online:** upload the whole `tool/` folder to any static host, as for the game.
+
+---
+
 ## Project layout
 
 | Folder | What's inside |
@@ -114,3 +131,5 @@ The option list in `sim/inputs.py` (`OPTIONS`) fixes the order of rows in the re
 | `game/data/` | The pre-computed results table |
 | `docs/` | This guide, [ASSUMPTIONS.md](ASSUMPTIONS.md) and [FINDINGS.md](FINDINGS.md) |
 | `prototype/` | The original one-file prototype, kept for reference |
+| `tool/` | The design-check tool (static website): `js/model.js` runs the trained model, `model/` holds it |
+| `surrogate/` | Stage 2: training data, model training and one report per task |
