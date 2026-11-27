@@ -36,3 +36,4 @@ sim/sample/*/
 surrogate/**/runs/
 surrogate/samples/
 surrogate/*.log
+surrogate/**/models/

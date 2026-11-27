@@ -100,7 +100,7 @@ def inputs_from_design(design: dict) -> dict:
         "shading": design["shading"], "chajja_depth": I.SHADING["overhang"]["depth_m"],
         "wall_u": I.u_value(wall["layers"], WALL_R_SURFACES), "wall_heat_capacity": heat_capacity(wall["layers"]),
         "wall_abs": wall["outer_solar_absorptance"],
-        "roof_u": I.u_value(I.ROOFS[design["roof"]]["layers"], ROOF_R_SURFACES),
+        "roof_u": min(I.u_value(I.ROOFS[design["roof"]]["layers"], ROOF_R_SURFACES), INPUTS["roof_u"][1]),  # bare 3.255 -> 3.25
         "roof_abs": I.ROOF_FINISHES[design["roof_finish"]]["solar_absorptance"],
         "ach": I.INFILTRATION_ACH,
         "cooling": "ac" if not cool["fans"] else ("mixed" if cool["ac"] else "nv"),

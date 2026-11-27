@@ -14,5 +14,6 @@ One folder per task, each with its script(s) and a plain-language `REPORT.md`:
 | [b3_sampler/](b3_sampler/) | B3: training sampler, real-home test set, batch runner | done, [report](b3_sampler/REPORT.md) |
 | [b4_pilot/](b4_pilot/) | B4: pilot, 2,000 buildings; first accuracy and the plan for B5 | done, [report](b4_pilot/REPORT.md) |
 | [b5_full_run/](b5_full_run/) | B5: full run, 60,000 buildings; physics checks on EnergyPlus | done, [report](b5_full_run/REPORT.md) |
+| [b6_train/](b6_train/) | B6: final training on 62,000 buildings; five-network model meets all accuracy goals | done, [report](b6_train/REPORT.md) |
 
 Run everything with the project environment: `.venv\Scripts\python ...` (see [docs/SETUP.md](../docs/SETUP.md)). Scratch EnergyPlus folders (`runs/`) are not kept in git.
