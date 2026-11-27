@@ -2,3 +2,7 @@
 pandas>=2.0
 numpy>=1.24
 pvlib>=0.11
+
+# Stage 2 surrogate training (surrogate/)
+lightgbm>=4.0
+scikit-learn>=1.3

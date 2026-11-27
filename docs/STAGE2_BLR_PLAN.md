@@ -1,6 +1,6 @@
 # Stage 2a plan: trained model for Bengaluru only
 
-**Status:** B0 done ([report](../surrogate/b0_trust/REPORT.md)), B1 done ([inputs](../surrogate/b1_inputs/INPUTS.md)), B2 done ([report](../surrogate/b2_builder/REPORT.md)), B3 done ([report](../surrogate/b3_sampler/REPORT.md)) 2026-11-27; B4 next. Work lives in [surrogate/](../surrogate/). Narrower first step of [STAGE2_PLAN.md](STAGE2_PLAN.md).
+**Status:** B0 done ([report](../surrogate/b0_trust/REPORT.md)), B1 done ([inputs](../surrogate/b1_inputs/INPUTS.md)), B2 done ([report](../surrogate/b2_builder/REPORT.md)), B3 done ([report](../surrogate/b3_sampler/REPORT.md)), B4 done ([report](../surrogate/b4_pilot/REPORT.md)) 2026-11-27; B5 next (60,000 buildings). Work lives in [surrogate/](../surrogate/). Narrower first step of [STAGE2_PLAN.md](STAGE2_PLAN.md).
 **Why Bengaluru first:** one weather file, one climate, and 20,736 exact EnergyPlus results we already have to test against. If the model works here, adding cities is mostly more simulation runs. If it does not, we learn that cheaply.
 
 **How we work:** one task at a time, a git branch per task (`task/b0-...`), report in plain language, wait for go-ahead. Each task ends with a **gate**: a check that must pass before the next task starts.

@@ -2,7 +2,7 @@
 
 Everything for the trained ("surrogate") model lives here. The plan is [docs/STAGE2_BLR_PLAN.md](../docs/STAGE2_BLR_PLAN.md); the simulation pipeline it builds on is in [sim/](../sim/).
 
-Shared code: [spec.py](spec.py) (the 23 inputs and how they become an EnergyPlus model, with `sim/make_idf.py`), [sample.py](sample.py) (realistic training buildings), [test_homes.py](test_homes.py) (64 Bengaluru homes for testing only), [run_samples.py](run_samples.py) (batch runner).
+Shared code: [spec.py](spec.py) (the 23 inputs and how they become an EnergyPlus model, with `sim/make_idf.py`), [sample.py](sample.py) (realistic training buildings), [test_homes.py](test_homes.py) (64 Bengaluru homes for testing only), [run_samples.py](run_samples.py) (batch runner), [features.py](features.py) + [train.py](train.py) (training tables, model fitting, accuracy scores).
 
 One folder per task, each with its script(s) and a plain-language `REPORT.md`:
 
@@ -12,5 +12,6 @@ One folder per task, each with its script(s) and a plain-language `REPORT.md`:
 | [b1_inputs/](b1_inputs/) | B1: agreed inputs, ranges and outputs | done, [spec](b1_inputs/INPUTS.md) |
 | [b2_builder/](b2_builder/) | B2: model builder for any box-shaped home | done, [report](b2_builder/REPORT.md) |
 | [b3_sampler/](b3_sampler/) | B3: training sampler, real-home test set, batch runner | done, [report](b3_sampler/REPORT.md) |
+| [b4_pilot/](b4_pilot/) | B4: pilot, 2,000 buildings; first accuracy and the plan for B5 | done, [report](b4_pilot/REPORT.md) |
 
 Run everything with the project environment: `.venv\Scripts\python ...` (see [docs/SETUP.md](../docs/SETUP.md)). Scratch EnergyPlus folders (`runs/`) are not kept in git.

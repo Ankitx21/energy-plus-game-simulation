@@ -10,6 +10,8 @@ draws, which keeps the even spread:
   - walls under 80 kJ/m²K (light panels) are insulated panels: U-value at most 1.0
 
 Usage:  .venv/Scripts/python surrogate/sample.py --n 2000 --seed 1     -> surrogate/samples/lhs_2000_s1.jsonl
+        add --cooling-weights 0.6,0.25,0.15 to draw more AC buildings (ac, mixed, nv; B4: AC cooling is the
+        hardest output to learn) -> lhs_60000_s2_w.jsonl
 """
 import argparse
 import json
@@ -62,12 +64,14 @@ def problems(x: dict) -> list:
     return bad
 
 
-def from_unit(u: np.ndarray) -> dict:
-    """One point of the unit hypercube -> one building."""
+def from_unit(u: np.ndarray, cooling_weights=None) -> dict:
+    """One point of the unit hypercube -> one building. cooling_weights: shares of ac, mixed, nv (default equal)."""
     p = dict(zip(NAMES, u))
     pick = lambda k: INPUTS[k][min(int(p[k] * len(INPUTS[k])), len(INPUTS[k]) - 1)]
     span = lambda k, lo, hi: lo + p[k] * (hi - lo)
     x = {k: pick(k) if isinstance(v, list) else span(k, *v) for k, v in INPUTS.items()}
+    if cooling_weights:
+        x["cooling"] = INPUTS["cooling"][int(np.searchsorted(np.cumsum(cooling_weights), p["cooling"] * sum(cooling_weights), side="right"))]
     x["area"] = span("area", *area_range(x["floors"]))
     x["glass_shgc"] = span("glass_shgc", INPUTS["glass_shgc"][0], shgc_max(x["glass_u"]))
     if x["wall_heat_capacity"] < LIGHT_WALL_C:
@@ -77,9 +81,9 @@ def from_unit(u: np.ndarray) -> dict:
     return {k: round(v, 4) if isinstance(v, float) else v for k, v in x.items()}
 
 
-def sample(n: int, seed: int) -> list:
+def sample(n: int, seed: int, cooling_weights=None) -> list:
     unit = qmc.LatinHypercube(d=len(NAMES), seed=seed).random(n)
-    xs = [from_unit(u) for u in unit]
+    xs = [from_unit(u, cooling_weights) for u in unit]
     for x in xs:
         assert not problems(x), problems(x)
     return xs
@@ -89,12 +93,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--cooling-weights", type=lambda v: [float(w) for w in v.split(",")])
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
-    out = a.out or HERE / "samples" / f"lhs_{a.n}_s{a.seed}.jsonl"
+    out = a.out or HERE / "samples" / f"lhs_{a.n}_s{a.seed}{'_w' if a.cooling_weights else ''}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as f:
-        for i, x in enumerate(sample(a.n, a.seed)):
+        for i, x in enumerate(sample(a.n, a.seed, a.cooling_weights)):
             f.write(json.dumps({"id": f"lhs{a.seed}_{i:06d}", "inputs": x}) + "\n")
     print(f"Wrote {a.n} buildings to {out}")
 
