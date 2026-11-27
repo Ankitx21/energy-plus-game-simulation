@@ -7,7 +7,7 @@ Usage:
   python sim/simulate.py shading=overhang cooling=nv   # base design with changes
   add --keep to keep the EnergyPlus files in sim/sample/<row>/
 
-run_design() is also used by run_batch.py for the full batch.
+run_design() is also used by run_batch.py for the full batch; run_spec() runs any spec (stage 2 surrogate).
 """
 import json
 import shutil
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import inputs as I
 from epw import DAYS_IN_MONTH, running_mean_by_day
-from make_idf import BASE_DESIGN, CHOICES, building_geometry, design_from_index, index_of, make_idf
+from make_idf import BASE_DESIGN, CHOICES, design_from_index, geometry, index_of, make_idf_spec, spec_from_design
 
 ENERGYPLUS = Path(r"C:\EnergyPlusV24-2-0\energyplus.exe")
 J_TO_KWH = 1 / 3.6e6
@@ -52,10 +52,9 @@ def _annual_by_key(con, name):
     return {k.lower(): v for k, _, _, v in _query(con, name, "Run Period")}
 
 
-def parse_results(sql_path: Path, design: dict) -> dict:
+def parse_results(sql_path: Path, spec: dict) -> dict:
     con = sqlite3.connect(sql_path)
     try:
-        cool = I.COOLING[design["cooling"]]
         cooling = _monthly(con, "Zone Ideal Loads Supply Air Total Cooling Energy")
         heating = _monthly(con, "Zone Ideal Loads Supply Air Total Heating Energy")
         lighting = _monthly(con, "Zone Lights Electricity Energy")
@@ -68,10 +67,10 @@ def parse_results(sql_path: Path, design: dict) -> dict:
         peak_kw = max(cool_rate) / 1000 if cool_rate else 0.0
 
         # --- comfort (IMAC) and fans, hour by hour, weighted by how many people are home ---
-        model = I.IMAC["naturally_ventilated" if design["cooling"] == "nv" else "mixed_mode"]
+        model = I.IMAC["naturally_ventilated" if spec["cooling"] == "nv" else "mixed_mode"]
         trm = running_mean_by_day(I.CITY["weather_file"], I.IMAC["running_mean_days"])
         occ = I.SCHEDULES["occupancy"]
-        fan_w = I.FANS["count"] * I.FANS["watts_each"]
+        fan_w = spec["fans"] * I.FANS["watts_each"]
         fans = [0.0] * 12
         comf_num = comf_den = 0.0
         hot_hours = cold_hours = 0.0
@@ -80,7 +79,7 @@ def parse_results(sql_path: Path, design: dict) -> dict:
             for d in range(days):
                 day_of_year = sum(DAYS_IN_MONTH[:m]) + d
                 tn = model["slope"] * trm[day_of_year] + model["intercept"]
-                fans_on = cool["fans"]
+                fans_on = spec["cooling"] != "ac"
                 upper = tn + model["band_90pct"] + (I.IMAC["fan_upper_limit_bonus_c"] if fans_on else 0)
                 lower = tn - model["band_90pct"]
                 for h in range(24):
@@ -97,7 +96,7 @@ def parse_results(sql_path: Path, design: dict) -> dict:
                     hour += 1
 
         # --- annual heat gains by source (kWh) ---
-        geo = building_geometry(design)
+        geo = geometry(spec)
         cond = {k: v * 8.76 for k, v in _annual_by_key(con, "Surface Inside Face Conduction Heat Gain Rate").items()}
         win_sol = {k: v * J_TO_KWH for k, v in _annual_by_key(con, "Surface Window Transmitted Solar Radiation Energy").items()}
         win_gain = {k: v * J_TO_KWH for k, v in _annual_by_key(con, "Surface Window Heat Gain Energy").items()}
@@ -127,8 +126,6 @@ def parse_results(sql_path: Path, design: dict) -> dict:
 
     r1 = lambda xs: [round(x, 1) for x in xs]
     return {
-        "row": index_of(design),
-        "design": design,
         "monthly_kwh": {"cooling_load": r1(cooling), "heating_load": r1(heating), "lighting": r1(lighting),
                         "fans": r1(fans), "plugs": r1(plugs)},
         "comfort_pct": round(100 * comf_num / comf_den, 1),
@@ -143,11 +140,19 @@ def parse_results(sql_path: Path, design: dict) -> dict:
 
 def run_design(design: dict, workdir: Path, keep: bool = False, timeout: int = 300, settings: str = "fast",
                extra_idf: str = "") -> dict:
+    """Run one stage 1 game design. Raises SimulationError on failure."""
+    row = index_of(design)
+    return {"row": row, "design": design, **run_spec(spec_from_design(design), workdir, keep, timeout, settings,
+                                                      extra_idf, label=f"row {row}")}
+
+
+def run_spec(spec: dict, workdir: Path, keep: bool = False, timeout: int = 300, settings: str = "fast",
+             extra_idf: str = "", label: str = "") -> dict:
     """Write the IDF, run EnergyPlus, parse the results. Raises SimulationError on failure.
     extra_idf: IDF text appended to the model (e.g. extra Output:Variable requests for checks)."""
     workdir.mkdir(parents=True, exist_ok=True)
     idf = workdir / "in.idf"
-    idf.write_text(make_idf(design, settings=settings) + extra_idf, encoding="utf-8")
+    idf.write_text(make_idf_spec(spec, settings=settings) + extra_idf, encoding="utf-8")
     t0 = time.perf_counter()
     proc = subprocess.run([str(ENERGYPLUS), "-w", str(I.CITY["weather_file"]), "-d", str(workdir), str(idf)],
                           capture_output=True, text=True, timeout=timeout)
@@ -155,9 +160,9 @@ def run_design(design: dict, workdir: Path, keep: bool = False, timeout: int = 3
     err = (workdir / "eplusout.err").read_text(errors="replace") if (workdir / "eplusout.err").exists() else ""
     if proc.returncode != 0 or "Completed Successfully" not in err:
         severe = [l for l in err.splitlines() if "** Severe" in l or "** Fatal" in l][:5]
-        raise SimulationError(f"EnergyPlus failed for row {index_of(design)}: " + " | ".join(severe or [proc.stdout[-300:]]))
+        raise SimulationError(f"EnergyPlus failed for {label or workdir.name}: " + " | ".join(severe or [proc.stdout[-300:]]))
     try:
-        result = parse_results(workdir / "eplusout.sql", design)
+        result = parse_results(workdir / "eplusout.sql", spec)
     finally:
         if not keep:
             shutil.rmtree(workdir, ignore_errors=True)

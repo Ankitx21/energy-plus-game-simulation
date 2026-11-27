@@ -1,11 +1,17 @@
 """
 Build the EnergyPlus model (IDF text) for ONE design.
 
-A "design" is a dict with one choice per option, e.g.
+A "design" is a dict with one choice per option (stage 1 game), e.g.
   {"orientation": "ns", "wwr_ns": "40", "wwr_ew": "30", "glazing": "single_clear", "shading": "none",
    "wall": "brick", "roof": "bare", "roof_finish": "normal", "cooling": "ac24", "lighting": "fluorescent"}
 
-`building_geometry(design)` is the single source of truth for the shape: the same numbers are
+A "spec" is the physical description the model is built from (sizes, window ratios per direction,
+U-values, layers...). `spec_from_design(design)` turns a game design into a spec; the stage 2
+surrogate makes specs for any box-shaped home (surrogate/spec.py). `make_idf_spec(spec)` and
+`geometry(spec)` build from a spec; `make_idf(design)` and `building_geometry(design)` are the
+stage 1 entry points.
+
+`geometry()` is the single source of truth for the shape: the same numbers are
 exported to the 3D scene, so the game shows exactly what was simulated.
 
 Usage (writes a sample IDF you can open in EnergyPlus' IDF Editor):
@@ -52,16 +58,42 @@ def compass(az: float) -> str:
     return COMPASS[int(((az % 360) + 22.5) // 45) % 8]
 
 
+def spec_from_design(design: dict) -> dict:
+    """Stage 1 game design -> physical spec (see module docstring)."""
+    g = I.GEOMETRY
+    ns, ew = int(design["wwr_ns"]) / 100, int(design["wwr_ew"]) / 100
+    gl, wall, cool = I.GLAZING[design["glazing"]], I.WALLS[design["wall"]], I.COOLING[design["cooling"]]
+    return {"length": g["length_m"], "width": g["width_m"], "floors": g["floors"],
+            "bearing": I.ORIENTATION_DEG[design["orientation"]], "wwr": {"N": ns, "S": ns, "E": ew, "W": ew},
+            "glass_u": gl["u"], "glass_shgc": gl["shgc"], "glass_vt": gl["vt"],
+            "shading": design["shading"], "chajja_depth": I.SHADING["overhang"]["depth_m"],
+            "wall_layers": wall["layers"], "wall_abs": wall["outer_solar_absorptance"],
+            "roof_layers": I.ROOFS[design["roof"]]["layers"],
+            "roof_abs": I.ROOF_FINISHES[design["roof_finish"]]["solar_absorptance"],
+            "ach": I.INFILTRATION_ACH, "cooling": "ac" if not cool["fans"] else ("mixed" if cool["ac"] else "nv"),
+            "setpoint": cool["cool_setpoint"], "ac_hours": I.AC_AVAILABLE_HOURS,
+            "openable": I.NATURAL_VENT["openable_fraction"], "occupants": I.PEOPLE["count"],
+            "lighting_w_m2": I.LIGHTING[design["lighting"]]["w_per_m2"], "fans": I.FANS["count"]}
+
+
 def building_geometry(design: dict) -> dict:
+    """Geometry of a stage 1 game design."""
+    return geometry(spec_from_design(design))
+
+
+COMPASS4 = (("N", 0), ("E", 90), ("S", 180), ("W", 270))
+
+
+def geometry(spec: dict) -> dict:
     """World coordinates (x = east, y = north, z = up, metres), footprint centred on the origin.
 
     The building is first laid out with its long axis along local +y, then rotated clockwise
-    by the orientation bearing. Returns facades (with windows) and shading polygons."""
+    by the bearing. Returns facades (with windows) and shading polygons."""
     g = I.GEOMETRY
-    W, L = g["width_m"], g["length_m"]
-    ftf, floors = g["floor_to_floor_m"], g["floors"]
+    W, L, floors = spec["width"], spec["length"], spec["floors"]
+    ftf = g["floor_to_floor_m"]
     H = ftf * floors
-    th = math.radians(I.ORIENTATION_DEG[design["orientation"]])
+    th = math.radians(spec["bearing"])
     c, s = math.cos(th), math.sin(th)
 
     def rot(x, y):  # clockwise rotation by the compass bearing
@@ -74,21 +106,21 @@ def building_geometry(design: dict) -> dict:
 
     facades = []
     for name, i0, i1, kind, local_az in edges:
-        az = (local_az + I.ORIENTATION_DEG[design["orientation"]]) % 360
-        d_ns = min(abs(az - 0), abs(az - 180), abs(az - 360))
-        d_ew = min(abs(az - 90), abs(az - 270))
-        if abs(d_ns - d_ew) < 1e-6:  # 45° orientations: tie-break rule
-            group = "ns" if (kind == "long") == (I.WWR_TIE_BREAK == "long") else "ew"
-        else:
-            group = "ns" if d_ns < d_ew else "ew"
-        wwr = int(design["wwr_ns" if group == "ns" else "wwr_ew"]) / 100
+        az = (local_az + spec["bearing"]) % 360
+        # each wall takes the window ratio of the direction it faces most closely
+        (d1, k1), (d2, k2) = sorted((min(abs(az - a), 360 - abs(az - a)), k) for k, a in COMPASS4)[:2]
+        if d2 - d1 < 1e-6:  # exactly between two directions (45° orientations): tie-break rule
+            ns_first = (kind == "long") == (I.WWR_TIE_BREAK == "long")
+            k1 = k1 if (k1 in "NS") == ns_first else k2
+        group = "ns" if k1 in "NS" else "ew"
+        wwr = spec["wwr"][k1]
         length = L if kind == "long" else W
         A, B = rot(*P[i0]), rot(*P[i1])
         t = ((B[0] - A[0]) / length, (B[1] - A[1]) / length)  # along the wall, left -> right seen from outside
         n = (math.sin(math.radians(az)), math.cos(math.radians(az)))  # outward normal
 
         # Windows: equal size and equal gaps, same layout on each floor
-        count = g["windows_per_floor_long_facade" if kind == "long" else "windows_per_floor_short_facade"]
+        count = max(1, math.ceil(length / g["window_spacing_m"] - 1e-9))
         wh = g["window_height_m"]
         w = wwr * length * ftf / wh / count
         gap = (length - count * w) / (count + 1)
@@ -102,7 +134,7 @@ def building_geometry(design: dict) -> dict:
                         "windows": windows, "window_area": round(sum(x["w"] * x["h"] for x in windows), 3)})
 
     shading = []  # list of {"window", "type", "polygon": [(x,y,z)...]}
-    sh = I.SHADING[design["shading"]]
+    sh, kind_sh = I.SHADING[spec["shading"]], spec["shading"]
     for fa in facades:
         def pt(sx, z, d):  # wall-local (along, height, out from wall) -> world
             return (round(fa["A"][0] + fa["t"][0] * sx + fa["n"][0] * d, 4),
@@ -110,22 +142,22 @@ def building_geometry(design: dict) -> dict:
 
         for win in fa["windows"]:
             head = win["z0"] + win["h"]
-            if design["shading"] == "overhang":
-                z, e, dep = head + sh["height_above_head_m"], sh["side_extension_m"], sh["depth_m"]
+            if kind_sh == "overhang":
+                z, e, dep = head + sh["height_above_head_m"], sh["side_extension_m"], spec["chajja_depth"]
                 slats = [(z, 0.0, dep)]
-            elif design["shading"] == "louvres":
+            elif kind_sh == "louvres":
                 e, off, dep, nsl = sh["side_extension_m"], sh["offset_from_wall_m"], sh["slat_depth_m"], sh["slat_count"]
                 slats = [(head - k * win["h"] / nsl, off, off + dep) for k in range(nsl)]
             else:
                 slats = []
             for j, (z, d0, d1) in enumerate(slats):
                 x0, x1 = win["x0"] - e, win["x0"] + win["w"] + e
-                shading.append({"window": win["name"], "type": design["shading"], "id": f"{win['name']}_sh{j}",
+                shading.append({"window": win["name"], "type": kind_sh, "id": f"{win['name']}_sh{j}",
                                 "polygon": [pt(x0, z, d1), pt(x0, z, d0), pt(x1, z, d0), pt(x1, z, d1)]})
 
     corners = [rot(*p) for p in P]
     return {"facades": facades, "shading": shading, "corners": corners, "height": H,
-            "width": W, "length": L, "bearing": I.ORIENTATION_DEG[design["orientation"]]}
+            "width": W, "length": L, "bearing": spec["bearing"]}
 
 
 # ─────────────────────────────── IDF writing helpers ───────────────────────────────
@@ -152,12 +184,12 @@ def material(name, k, rho, cp, thick, solar_abs=0.7):
     return obj("Material", name, "MediumRough", thick, k, rho, cp, 0.9, solar_abs, solar_abs)
 
 
-def layered_construction(cname, layers, seen: set, outer_abs=None):
+def layered_construction(cname, layers, seen: set, outer_abs=None, materials=None):
     """Returns (new materials text, construction text). Each layer becomes a Material at its thickness;
-    materials already written (names in `seen`) are not repeated."""
+    materials already written (names in `seen`) are not repeated. `materials` adds to I.MATERIALS."""
     mats, names = "", []
     for idx, (m, thick) in enumerate(layers):
-        k, rho, cp, _ = I.MATERIALS[m]
+        k, rho, cp, _ = {**I.MATERIALS, **(materials or {})}[m]
         sa = outer_abs if (idx == 0 and outer_abs is not None) else 0.7
         mname = f"{m}_{int(round(thick*1000))}mm" + (f"_abs{int(round(sa*100))}" if idx == 0 and outer_abs is not None else "")
         if mname not in seen:
@@ -186,9 +218,15 @@ SETTINGS = {
 
 
 def make_idf(design: dict, detailed_outputs: bool = False, settings: str = "fast") -> str:
-    geo = building_geometry(design)
-    cool = I.COOLING[design["cooling"]]
+    """EnergyPlus model of a stage 1 game design."""
+    return make_idf_spec(spec_from_design(design), detailed_outputs, settings)
+
+
+def make_idf_spec(spec: dict, detailed_outputs: bool = False, settings: str = "fast") -> str:
+    geo = geometry(spec)
+    mode = spec["cooling"]  # "ac", "mixed" or "nv"
     H, ftf = geo["height"], I.GEOMETRY["floor_to_floor_m"]
+    footprint = spec["length"] * spec["width"]
     st = SETTINGS[settings]
     parts = []
     add = parts.append
@@ -212,27 +250,25 @@ def make_idf(design: dict, detailed_outputs: bool = False, settings: str = "fast
     add(hourly_schedule("Occupancy", "Fraction", I.SCHEDULES["occupancy"]))
     add(hourly_schedule("Lighting", "Fraction", I.SCHEDULES["lighting"]))
     add(hourly_schedule("Equipment", "Fraction", I.SCHEDULES["equipment"]))
-    add(hourly_schedule("ACAvailable", "Fraction", I.AC_AVAILABLE_HOURS))
+    add(hourly_schedule("ACAvailable", "Fraction", spec["ac_hours"]))
     add(constant_schedule("AlwaysOn", "Fraction", 1))
     add(constant_schedule("Activity", "AnyNumber", I.PEOPLE["activity_w_per_person"]))
 
     # --- constructions ---
     seen = set()
-    wall = I.WALLS[design["wall"]]
-    m, c = layered_construction("Wall", wall["layers"], seen, wall["outer_solar_absorptance"]); add(m); add(c)
-    fin = I.ROOF_FINISHES[design["roof_finish"]]
-    m, c = layered_construction("Roof", I.ROOFS[design["roof"]]["layers"], seen, fin["solar_absorptance"]); add(m); add(c)
+    extra = spec.get("materials")
+    m, c = layered_construction("Wall", spec["wall_layers"], seen, spec["wall_abs"], extra); add(m); add(c)
+    m, c = layered_construction("Roof", spec["roof_layers"], seen, spec["roof_abs"], extra); add(m); add(c)
     m, c = layered_construction("GroundFloor", I.GROUND_FLOOR, seen); add(m); add(c)
     for key, im in I.INTERNAL_MASS.items():
         # Both faces sit inside the zone (symmetric 3-layer build-up): model half of it with twice the area
         (m1, t1), (m2, t2), _ = im["layers"]
         m, c = layered_construction(f"Mass_{key}", [(m1, t1), (m2, t2 / 2)], seen); add(m); add(c)
-    gl = I.GLAZING[design["glazing"]]
-    add(obj("WindowMaterial:SimpleGlazingSystem", "Glass", gl["u"], gl["shgc"], gl["vt"]))
+    add(obj("WindowMaterial:SimpleGlazingSystem", "Glass", spec["glass_u"], spec["glass_shgc"], spec["glass_vt"]))
     add(obj("Construction", "Window", "Glass"))
 
     # --- zone and surfaces ---
-    add(obj("Zone", "House", 0, 0, 0, 0, 1, 1, None, None, I.GEOMETRY["floor_area_total_m2"], None, None, "Yes"))
+    add(obj("Zone", "House", 0, 0, 0, 0, 1, 1, None, None, footprint * spec["floors"], None, None, "Yes"))
     for fa in geo["facades"]:
         A, B = fa["A"], fa["B"]
         pts = [(A[0], A[1], H), (A[0], A[1], 0), (B[0], B[1], 0), (B[0], B[1], H)]
@@ -247,37 +283,40 @@ def make_idf(design: dict, detailed_outputs: bool = False, settings: str = "fast
     add(obj("BuildingSurface:Detailed", "ground_floor", "Floor", "GroundFloor", "House", None, "Ground", None,
             "NoSun", "NoWind", "autocalculate", 4,
             *vertices([(C[2][0], C[2][1], 0), (C[1][0], C[1][1], 0), (C[0][0], C[0][1], 0), (C[3][0], C[3][1], 0)])))
+    mass_area = {"first_floor_slab": footprint * (spec["floors"] - 1), "partitions": footprint * spec["floors"]}
     for key, im in I.INTERNAL_MASS.items():
-        add(obj("InternalMass", f"mass_{key}", f"Mass_{key}", "House", None, 2 * im["area_m2"]))
+        area = mass_area[key] * im["m2_per_m2"]
+        if area > 0:
+            add(obj("InternalMass", f"mass_{key}", f"Mass_{key}", "House", None, 2 * area))
     for shd in geo["shading"]:
         add(obj("Shading:Building:Detailed", shd["id"], None, 4, *vertices(shd["polygon"])))
 
     # --- internal gains ---
-    add(obj("People", "Family", "House", "Occupancy", "People", I.PEOPLE["count"], None, None, 0.3, "autocalculate", "Activity"))
-    add(obj("Lights", "Lights", "House", "Lighting", "Watts/Area", None, I.LIGHTING[design["lighting"]]["w_per_m2"],
+    add(obj("People", "Family", "House", "Occupancy", "People", spec["occupants"], None, None, 0.3, "autocalculate", "Activity"))
+    add(obj("Lights", "Lights", "House", "Lighting", "Watts/Area", None, spec["lighting_w_m2"],
             None, 0, 0.37, 0.18, 1, "Lighting"))
     add(obj("ElectricEquipment", "Plugs", "House", "Equipment", "Watts/Area", None, I.EQUIPMENT_W_PER_M2, None, 0, 0.3, 0, "Plugs"))
 
     # --- air leakage and openable windows ---
     add(obj("ZoneInfiltration:DesignFlowRate", "Leakage", "House", "AlwaysOn", "AirChanges/Hour", None, None, None,
-            I.INFILTRATION_ACH, 1, 0, 0, 0))
+            spec["ach"], 1, 0, 0, 0))
     nv = I.NATURAL_VENT
-    if cool["ac"] and design["cooling"] != "mixed":
-        add(hourly_schedule("WindowsOpenable", "Fraction", [1 - a for a in I.AC_AVAILABLE_HOURS]))  # closed while AC runs
+    if mode == "ac":
+        add(hourly_schedule("WindowsOpenable", "Fraction", [1 - a for a in spec["ac_hours"]]))  # closed while AC runs
     else:
         add(constant_schedule("WindowsOpenable", "Fraction", 1))
-    max_in = nv["mixed_mode_ac_takes_over_c"] if design["cooling"] == "mixed" else 100
+    max_in = nv["mixed_mode_ac_takes_over_c"] if mode == "mixed" else 100
     for fa in geo["facades"]:
         if fa["window_area"] > 0:
             add(obj("ZoneVentilation:WindandStackOpenArea", f"Vent_{fa['name']}", "House",
-                    round(fa["window_area"] * nv["openable_fraction"], 3), "WindowsOpenable", "autocalculate",
+                    round(fa["window_area"] * spec["openable"], 3), "WindowsOpenable", "autocalculate",
                     round(fa["azimuth"], 1), ftf / 2, nv["discharge_coefficient"],
                     nv["open_when_indoor_above_c"], None, max_in, None, nv["open_when_cooler_outside_by_c"], None,
                     -100, None, nv["close_when_outdoor_above_c"], None, 40))
 
     # --- cooling: ideal loads (EnergyPlus reports the heat to remove; AC efficiency is applied in the game) ---
-    if cool["ac"]:
-        add(constant_schedule("CoolSetpoint", "Temperature", cool["cool_setpoint"]))
+    if mode != "nv":
+        add(constant_schedule("CoolSetpoint", "Temperature", spec["setpoint"]))
         add(constant_schedule("HeatSetpoint", "Temperature", I.HEATING_SETPOINT_C))
         add(constant_schedule("DualSetpointType", "AnyNumber", 4))
         add(obj("ThermostatSetpoint:DualSetpoint", "Setpoints", "HeatSetpoint", "CoolSetpoint"))

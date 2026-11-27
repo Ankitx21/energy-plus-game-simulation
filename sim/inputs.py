@@ -43,8 +43,7 @@ GEOMETRY = {
     # Windows: same layout on both floors. WWR = window area / gross wall area of that facade.
     "window_height_m": 1.5,
     "window_sill_m": 0.75,        # above each floor level, so head is at 2.25 m
-    "windows_per_floor_long_facade": 3,
-    "windows_per_floor_short_facade": 2,
+    "window_spacing_m": 5.0,      # one window per 5 m of wall, rounded up (15 m wall -> 3, 7.33 m -> 2)
     # Context only (decorative, not simulated as heat-transfer surfaces):
     "plinth_height_m": 0.45,
     "parapet_height_m": 0.9,
@@ -111,9 +110,9 @@ ROOF_FINISHES = {
 GROUND_FLOOR = [("ceramic_tile", 0.010), ("cement_screed", 0.040), ("rcc", 0.100)]  # inside -> ground
 INTERNAL_MASS = {
     "first_floor_slab": {"layers": [("ceramic_tile", 0.010), ("rcc", 0.150), ("cement_plaster", 0.012)],
-                         "area_m2": 110.0, "note": "[ASSUME] slab between floors, both faces in the single zone"},
+                         "m2_per_m2": 1.0, "note": "[ASSUME] slabs between floors (footprint x (floors - 1)), both faces in the single zone"},
     "partitions":       {"layers": [("cement_plaster", 0.012), ("burnt_brick", 0.115), ("cement_plaster", 0.012)],
-                         "area_m2": 220.0, "note": "[ASSUME] internal walls, about 1 m² per m² of floor"},
+                         "m2_per_m2": 1.0, "note": "[ASSUME] internal walls, about 1 m² per m² of floor"},
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
