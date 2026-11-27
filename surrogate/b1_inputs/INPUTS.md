@@ -41,6 +41,8 @@
 
 **Fixed, as in stage 1:** Bengaluru weather; 3.0 m floor to floor; window height and sill; daily schedules; natural-ventilation opening rules (temperatures); IMAC comfort; appliance power 3 W/m²; ground-floor slab; open site (no neighbours or trees).
 
+**Realism rules for training buildings (B3, [sample.py](../sample.py)):** footprint 30 – 250 m²; occupants between 1 per 150 m² and 1 per 10 m²; glass U < 2.2 → SHGC ≤ 0.62, U < 3.5 → SHGC ≤ 0.78; walls under 80 kJ/m²K → U ≤ 1.0.
+
 ## Outputs
 
 **Trained (need EnergyPlus):**
