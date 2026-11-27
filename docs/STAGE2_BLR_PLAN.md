@@ -1,6 +1,6 @@
 # Stage 2a plan: trained model for Bengaluru only
 
-**Status:** B0 done 2026-11-27 ([report](../surrogate/b0_trust/REPORT.md)); B1 next. Work lives in [surrogate/](../surrogate/). Narrower first step of [STAGE2_PLAN.md](STAGE2_PLAN.md).
+**Status:** B0 done ([report](../surrogate/b0_trust/REPORT.md)), B1 done ([inputs](../surrogate/b1_inputs/INPUTS.md)) 2026-11-27; B2 next. Work lives in [surrogate/](../surrogate/). Narrower first step of [STAGE2_PLAN.md](STAGE2_PLAN.md).
 **Why Bengaluru first:** one weather file, one climate, and 20,736 exact EnergyPlus results we already have to test against. If the model works here, adding cities is mostly more simulation runs. If it does not, we learn that cheaply.
 
 **How we work:** one task at a time, a git branch per task (`task/b0-...`), report in plain language, wait for go-ahead. Each task ends with a **gate**: a check that must pass before the next task starts.
@@ -20,6 +20,8 @@ A small model that predicts what EnergyPlus would say for **any box-shaped home 
 Bengaluru is fixed, so there is no city input. Level 1 only (whole building, one zone). Per-zone results (Level 2) and other cities come after this plan, only if the gates pass.
 
 ## 2. Inputs (proposed; agreed in task B1)
+
+**Superseded:** the agreed list (23 inputs, incl. AC hours and openable window share) is [surrogate/b1_inputs/INPUTS.md](../surrogate/b1_inputs/INPUTS.md).
 
 | Group | Input | Range |
 |---|---|---|
