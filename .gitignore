@@ -35,3 +35,4 @@ sim/sample/*/
 # Stage 2a scratch EnergyPlus runs
 surrogate/**/runs/
 surrogate/samples/
+surrogate/*.log
