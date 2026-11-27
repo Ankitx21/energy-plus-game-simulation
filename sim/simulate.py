@@ -141,11 +141,13 @@ def parse_results(sql_path: Path, design: dict) -> dict:
     }
 
 
-def run_design(design: dict, workdir: Path, keep: bool = False, timeout: int = 300, settings: str = "fast") -> dict:
-    """Write the IDF, run EnergyPlus, parse the results. Raises SimulationError on failure."""
+def run_design(design: dict, workdir: Path, keep: bool = False, timeout: int = 300, settings: str = "fast",
+               extra_idf: str = "") -> dict:
+    """Write the IDF, run EnergyPlus, parse the results. Raises SimulationError on failure.
+    extra_idf: IDF text appended to the model (e.g. extra Output:Variable requests for checks)."""
     workdir.mkdir(parents=True, exist_ok=True)
     idf = workdir / "in.idf"
-    idf.write_text(make_idf(design, settings=settings), encoding="utf-8")
+    idf.write_text(make_idf(design, settings=settings) + extra_idf, encoding="utf-8")
     t0 = time.perf_counter()
     proc = subprocess.run([str(ENERGYPLUS), "-w", str(I.CITY["weather_file"]), "-d", str(workdir), str(idf)],
                           capture_output=True, text=True, timeout=timeout)
