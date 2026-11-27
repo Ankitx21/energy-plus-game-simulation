@@ -25,10 +25,10 @@
 | 10 | | Glass SHGC (share of sun heat let in) | 0.20 – 0.85 | 0.82, 0.38 | |
 | 11 | | Shading type | none / chajja / louvres | all three | Louvres kept so stage 1 stays testable |
 | 12 | | Chajja depth | 0.3 – 1.2 m | 0.6 | Only when shading = chajja |
-| 13 | Walls and roof | Wall U-value | 0.4 – 3.0 W/m²K | 2.1, 0.8, 2.1 | Builder picks a wall layer and adjusts insulation to hit the U-value |
-| 14 | | Wall heaviness (thermal mass) | light / medium / heavy | AAC = medium, brick / rammed earth = heavy | |
+| 13 | Walls and roof | Wall U-value | 0.4 – 3.0 W/m²K | 2.1, 0.8, 2.1 | Wall built as one uniform layer with this U-value and the heat capacity below (B2) |
+| 14 | | Wall heat capacity (thermal mass) | 20 – 550 kJ/m²K | AAC 142, brick 386, rammed earth 518 | Changed in B2 from light / medium / heavy: a number tells brick and rammed earth apart; the B7 material picker fills it in |
 | 15 | | Wall colour (solar absorptance) | 0.3 – 0.8 | 0.70, 0.45, 0.65 | |
-| 16 | | Roof U-value | 0.4 – 3.5 W/m²K | 3.3, 0.5 | RCC slab + insulation sized to the U-value |
+| 16 | | Roof U-value | 0.4 – 3.25 W/m²K | 3.25, 0.49 | RCC slab + XPS insulation sized to the U-value; 3.25 = bare slab (B2) |
 | 17 | | Roof colour (solar absorptance) | 0.2 – 0.8 | 0.7, 0.3 | White cool roof ≈ 0.3 |
 | 18 | Air and cooling | Air leakage | 0.3 – 1.5 air changes/h | 0.75 | |
 | 19 | | Cooling mode + setpoint | AC at 22 – 28 °C / mixed-mode / fans only | AC 24, AC 26, mixed, fans | Mixed-mode keeps AC above 28 °C, as in stage 1 |
@@ -70,3 +70,4 @@
 | AC pattern | **New input: AC hours** | Stage 1's whole-house, 13 h/day AC reads ~4× typical surveyed AC homes (B0); hours are real physics in EnergyPlus |
 | Extra inputs | **Openable window share** added; appliance power and floor height stay fixed | Openable share is a design choice with a big effect on fans-only comfort, Bengaluru's biggest lever; the other two are behaviour or small effects. Can be added later if users ask |
 | Training settings | **Accurate** EnergyPlus settings | B0: fast settings read mixed-mode cooling up to 7 % and peak up to 23 % low |
+| Wall mass input (B2) | **Heat capacity in kJ/m²K** instead of light / medium / heavy | A uniform layer is fully described by U-value + heat capacity; classes would merge brick and rammed earth. Stage 1 walls described this way match the exact results (B2 report) |
