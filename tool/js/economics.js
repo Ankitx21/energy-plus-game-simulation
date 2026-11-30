@@ -47,7 +47,7 @@ export function evaluate(x, pred, C, opts) {
     area: A, cop, hasAC, coolYear, coolLoad,
     monthly: { ac: acElec, heating, lighting, plugs, fans, use, pv },
     acYear: sum(acElec), lightingYear: sum(lighting), plugsYear: sum(plugs), fansYear, heatYear: heatElec,
-    useYear, eui: useYear / A, comfort: v.comfort_pct, tooHot: v.too_hot_pct, maxIndoor: v.max_indoor_c,
+    useYear, eui: useYear / A, comfort: Math.min(100, Math.max(0, v.comfort_pct)), tooHot: Math.max(0, v.too_hot_pct),  // model can stray slightly past 0/100 maxIndoor: v.max_indoor_c,
     peakKw, tons, kwpMax, kwpNetZero, kwp, pvYear: sum(pv), netZeroFits: kwpNetZero <= kwpMax,
     bill: net * tariff, billNoSolar: useYear * tariff, co2: net * C.grid_kg_co2_per_kwh / 1000, gains,
   };
