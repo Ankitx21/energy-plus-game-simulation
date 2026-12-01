@@ -1,6 +1,8 @@
 # Office energy check for any building shape
 
-**Status:** O0 (setup) done. Next: O1, agree on scope and inputs. See [PLAN.md](PLAN.md).
+**Status:** O0, O1 done (scope signed off: [o1_scope/SCOPE.md](o1_scope/SCOPE.md)). O2 (geometry engine) in progress.
+
+**Standard:** results follow ECSBC 2024's whole building performance method: the design is compared with an automatic code baseline, giving energy per m² (MEPI), savings (PES) and the compliance level. See [PLAN.md](PLAN.md).
 
 ## The problem
 
@@ -17,7 +19,7 @@ Architects in India need quick energy feedback on office designs of **any shape*
                                              X kWh/m²"
 ```
 
-Any shape breaks down into the same two kinds of pieces: **perimeter zones** (one per façade, each facing a direction) and **core zones**. If a model learns how one piece behaves, it can add up the pieces of any building. Research calls this the **shoebox method** (Dogan & Reinhart, *Shoeboxer*, Energy and Buildings 2017). The full explanation is in [PROCESS.md](PROCESS.md).
+Any shape breaks down into the same two kinds of pieces: **perimeter zones** (one per façade, each facing a direction) and **core zones**. If a model learns how one piece behaves, it can add up the pieces of any building. India's code (ECSBC 2024) zones buildings exactly this way: perimeter within 5 m of an outside wall, plus core. Research calls the add-up-the-pieces approach the **shoebox method** (Dogan & Reinhart, *Shoeboxer*, Energy and Buildings 2017). The full explanation is in [PROCESS.md](PROCESS.md).
 
 ## Files
 
