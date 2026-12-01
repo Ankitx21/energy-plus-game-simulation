@@ -1,0 +1,64 @@
+43000 pieces: train 38700, test 4300
+trained in 1572 s; epochs [126, 112, 134, 143, 98, 203, 202, 189, 169, 198]
+E:\Ankit\energypplus_model_train_game\office\o6_train\train.py:61: RuntimeWarning: divide by zero encountered in divide
+  return np.abs(p / t - 1) * 100
+{
+ "n_pieces": 43000,
+ "n_train": 38700,
+ "n_test": 4300,
+ "annual": {
+  "median_%": 0.58,
+  "p90_%": 1.68,
+  "within5": 99.7,
+  "within10": 100.0
+ },
+ "peak": {
+  "median_%": 1.3,
+  "p90_%": 3.57,
+  "within5": 96.2,
+  "within10": 99.6
+ },
+ "monthly": {
+  "median_%": 0.74,
+  "p90_%": 2.19,
+  "within5": 98.5,
+  "within10": 99.7
+ },
+ "shape_mean_abs_error_share": 0.00085,
+ "uncertain_flag": {
+  "flagged_median_%": 1.09,
+  "others_median_%": 0.55
+ },
+ "annual_ground": {
+  "median_%": 0.55,
+  "p90_%": 1.58,
+  "within5": 99.4,
+  "within10": 99.9
+ },
+ "annual_middle": {
+  "median_%": 0.62,
+  "p90_%": 1.78,
+  "within5": 99.5,
+  "within10": 100.0
+ },
+ "annual_top": {
+  "median_%": 0.61,
+  "p90_%": 1.72,
+  "within5": 99.9,
+  "within10": 100.0
+ },
+ "annual_single": {
+  "median_%": 0.58,
+  "p90_%": 1.67,
+  "within5": 99.8,
+  "within10": 100.0
+ },
+ "annual_core": {
+  "median_%": 0.4,
+  "p90_%": 1.05,
+  "within5": 99.8,
+  "within10": 100.0
+ }
+}
+O4 offices: {'median_%': 1.84, 'worst_%': 5.75, 'within5': 23, 'within10': 25, 'n': 25}
+done in 1572 s

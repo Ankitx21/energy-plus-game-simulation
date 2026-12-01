@@ -363,3 +363,40 @@ We use a **Latin hypercube**: every input's range is split into equal slices, an
 - **How we checked:** hidden test pieces; whole buildings never used for training; and the three new inputs each moved the energy in the right direction, with a hand check for the hours.
 - **What could go wrong:** the ML predicts heat to remove; electricity depends on the AC system, which is the system layer in O6. The weak areas above must be watched in O6.
 - **Files:** `office/o5_pilot/pieces.py`, `train_pilot.py`, `pilot_results.json`, `REPORT.md`. The model builder (`o3_full_model/model.py`) gained hours and days, wall colour and fins.
+
+## O6. Full training: the fast model and the system layer
+
+- **What we did:**
+  1. Simulated 40,000 more pieces (43,000 with the pilot's).
+  2. Trained the final model: 2 groups of 5 neural networks.
+  3. Built the "system layer" that turns cooling into electricity for each AC type.
+
+  Results: [o6_train/REPORT.md](o6_train/REPORT.md).
+- **Why:** the pilot showed that more data makes the model much more accurate. The system layer is needed because users want electricity and bills, not just "heat to remove".
+
+### The model, in simple terms
+- **43,000 examples:** each is a zone description (24 numbers) and its EnergyPlus answer.
+- **Training:** the network adjusts itself until its answers match the examples. 10% of the examples are kept hidden and used only for marking at the end.
+- **5 networks, averaged:** each starts differently, so they make different small mistakes. The average is better than any one. Where they disagree, the answer is less certain, and the tool will say so.
+- **Two groups:** one learns the totals (year, month, peak). The other learns how cooling spreads over a typical day, which the system layer needs because AC efficiency changes with the hour.
+
+### The system layer, in simple terms
+EnergyPlus told us, for 60 offices, both the **heat to remove** (ideal AC) and the **electricity** of each real AC system. We fitted simple formulas that follow the physics:
+- **compressor** = cooling ÷ efficiency, with a penalty for hot hours
+- **fans** = how big the fans are (set by each zone's peak) × how long the AC runs
+- **pumps** = similar, chillers only
+
+The formulas were then tested on offices they hadn't seen.
+
+### What we found
+- **Hidden zones:** yearly cooling within 0.58% on a typical zone; 99.7% within 5%.
+- **Whole offices:** within 1.84% typical, 5.75% worst. That's as good as the method allows: the remaining error is heat moving between zones (O4), not the ML.
+- **Electricity:** energy per m² within 1–3% typical for all four AC systems. VRF is the weakest (worst about 15%). A part-load term didn't help, so we kept the simpler formula.
+- **Watch point:** some chiller fitting runs had more unmet hours than the code allows (up to 454). The fast method copies EnergyPlus correctly, but those full models would need bigger chillers for a real submission.
+
+- **How we checked:**
+  - hidden pieces
+  - whole offices never used in training
+  - offices left out of the system-layer fit
+  - a 3-way rotation of the fit, so one lucky split couldn't make it look better
+- **Files:** `office/o6_train/` (simulate, train, system_layer, results, report). The large data and model files are not in git and can be recreated.
