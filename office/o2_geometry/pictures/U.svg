@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 580" font-family="sans-serif" font-size="11">
+<rect width="100%" height="100%" fill="white"/>
+<path d="M40.0,480.0 L480.0,480.0 L443.3,443.3 L76.7,443.3 Z" fill="#e15759" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="260.0" y="461.7" text-anchor="middle" fill="white">S 180°</text>
+<path d="M480.0,480.0 L480.0,186.7 L443.3,223.3 L443.3,443.3 Z" fill="#f28e2b" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="461.7" y="333.3" text-anchor="middle" fill="white">E 90°</text>
+<path d="M480.0,186.7 L370.0,186.7 L406.7,223.3 L443.3,223.3 Z" fill="#4e79a7" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="425.0" y="205.0" text-anchor="middle" fill="white">N 0°</text>
+<path d="M370.0,186.7 L370.0,370.0 L406.7,406.7 L406.7,223.3 Z" fill="#b07aa1" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="388.3" y="296.7" text-anchor="middle" fill="white">W 270°</text>
+<path d="M370.0,370.0 L150.0,370.0 L113.3,406.7 L406.7,406.7 Z" fill="#4e79a7" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="260.0" y="388.3" text-anchor="middle" fill="white">N 0°</text>
+<path d="M150.0,370.0 L150.0,186.7 L113.3,223.3 L113.3,406.7 Z" fill="#f28e2b" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="131.7" y="296.7" text-anchor="middle" fill="white">E 90°</text>
+<path d="M150.0,186.7 L40.0,186.7 L76.7,223.3 L113.3,223.3 Z" fill="#4e79a7" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="95.0" y="205.0" text-anchor="middle" fill="white">N 0°</text>
+<path d="M40.0,186.7 L40.0,480.0 L76.7,443.3 L76.7,223.3 Z" fill="#b07aa1" fill-opacity="0.75" stroke="#333" stroke-width="0.8"/>
+<text x="58.3" y="333.3" text-anchor="middle" fill="white">W 270°</text>
+<path d="M76.7,443.3 L443.3,443.3 L443.3,223.3 L406.7,223.3 L406.7,406.7 L113.3,406.7 L113.3,223.3 L76.7,223.3 Z" fill="#d9d9d9" fill-rule="evenodd" stroke="#555" stroke-width="0.8"/>
+<path d="M40.0,480.0 L480.0,480.0 L480.0,186.7 L370.0,186.7 L370.0,370.0 L150.0,370.0 L150.0,186.7 L40.0,186.7 Z" fill="none" stroke="black" stroke-width="2"/>
+<path d="M495,20 L489,38 L501,38 Z" fill="black"/><text x="495" y="52" text-anchor="middle">N</text>
+<text x="40" y="535" font-size="13">U: footprint 1650 m², perimeter 1150 m², core 500 m²</text>
+<text x="40" y="555">5 m perimeter (ECSBC). N blue, E orange, S red, W purple, core grey; label = way the wall faces</text></svg>
