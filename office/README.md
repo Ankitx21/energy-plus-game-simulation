@@ -1,0 +1,29 @@
+# Office energy check for any building shape
+
+**Status:** O0 (setup) done. Next: O1, agree on scope and inputs. See [PLAN.md](PLAN.md).
+
+## The problem
+
+Architects in India need quick energy feedback on office designs of **any shape** (L, U, courtyard, octagon, or any footprint they draw) while the design is still changing. Today this needs a full EnergyPlus model, an expert, days of work and often paid software. Fast tools exist, but they are paid and not built for India. Free tools are slow or need experts.
+
+**Goal:** a free browser tool. The user enters an office building (footprint shape, floors, glass, walls, roof, AC) and gets energy results in seconds that stay close to what a full EnergyPlus model would say. It is meant for comparing options early in design, not for certification or predicting bills.
+
+## The idea in one picture
+
+```
+ drawn footprint ──► split into zones ──► trained model per zone ──► add up by area ──► building results
+ (L, courtyard,      perimeter zone per     "a west-facing perimeter    totals + a per-zone view
+  octagon...)        façade + core zones     zone with this glass gives  ("west zone: AC 6 tons")
+                                             X kWh/m²"
+```
+
+Any shape breaks down into the same two kinds of pieces: **perimeter zones** (one per façade, each facing a direction) and **core zones**. If a model learns how one piece behaves, it can add up the pieces of any building. Research calls this the **shoebox method** (Dogan & Reinhart, *Shoeboxer*, Energy and Buildings 2017). The full explanation is in [PROCESS.md](PROCESS.md).
+
+## Files
+
+| File | What it is |
+|---|---|
+| [PLAN.md](PLAN.md) | Tasks O0–O9, each with a check it must pass before the next task starts |
+| [PROCESS.md](PROCESS.md) | **Every method we use, explained in plain language.** Each task adds a chapter |
+
+Code and results go in subfolders per task (`o2_geometry/`, `o3_full_model/`, ...), as in [surrogate/](../surrogate/).

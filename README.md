@@ -38,6 +38,7 @@ A browser game in which players redesign a two-storey Bengaluru home to be **net
 | `docs/` | Guides, assumptions and findings |
 | `prototype/` | The original single-file prototype, kept for reference |
 | `tool/` | The design-check tool: a static website running the trained model |
+| `office/` | **New:** office energy check for any building shape (5-zone / shoebox method). Start with [office/README.md](office/README.md) |
 | `surrogate/` | Stage 2: training data, model training, one report per task |
 
 ## Built with
