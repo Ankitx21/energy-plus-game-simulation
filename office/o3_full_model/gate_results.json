@@ -5,7 +5,7 @@
    "unmet": 29.83,
    "zones": 15,
    "windows": 12,
-   "seconds": 19.1,
+   "seconds": 18.5,
    "warnings": 20,
    "wwr_total": 0.4,
    "end_uses": {
@@ -24,7 +24,7 @@
    "unmet": 20.0,
    "zones": 15,
    "windows": 12,
-   "seconds": 23.1,
+   "seconds": 21.0,
    "warnings": 49,
    "wwr_total": 0.4,
    "end_uses": {
@@ -43,7 +43,7 @@
    "unmet": 114.5,
    "zones": 15,
    "windows": 12,
-   "seconds": 58.4,
+   "seconds": 54.9,
    "warnings": 20,
    "wwr_total": 0.4,
    "end_uses": {
@@ -62,7 +62,7 @@
    "unmet": 33.17,
    "zones": 15,
    "windows": 12,
-   "seconds": 59.9,
+   "seconds": 57.7,
    "warnings": 18,
    "wwr_total": 0.4,
    "end_uses": {
@@ -81,7 +81,7 @@
    "unmet": 21.0,
    "zones": 21,
    "windows": 18,
-   "seconds": 28.8,
+   "seconds": 30.6,
    "warnings": 67,
    "wwr_total": 0.4357,
    "end_uses": {
@@ -100,7 +100,7 @@
    "unmet": 15.83,
    "zones": 27,
    "windows": 24,
-   "seconds": 34.5,
+   "seconds": 37.4,
    "warnings": 85,
    "wwr_total": 0.29600000000000004,
    "end_uses": {
@@ -119,7 +119,7 @@
    "unmet": 35.83,
    "zones": 18,
    "windows": 16,
-   "seconds": 65.3,
+   "seconds": 66.3,
    "warnings": 21,
    "wwr_total": 0.4,
    "end_uses": {
@@ -157,7 +157,7 @@
    "unmet": 0.0,
    "zones": 4,
    "windows": 4,
-   "seconds": 8.8,
+   "seconds": 6.2,
    "warnings": 22,
    "wwr_total": 0.4,
    "end_uses": {
@@ -176,7 +176,7 @@
    "unmet": 195.0,
    "zones": 27,
    "windows": 24,
-   "seconds": 63.0,
+   "seconds": 64.1,
    "warnings": 33,
    "wwr_total": 0.4,
    "end_uses": {
@@ -198,7 +198,7 @@
     "unmet": 18.5,
     "zones": 21,
     "windows": 18,
-    "seconds": 21.4,
+    "seconds": 25.4,
     "warnings": 67,
     "wwr_total": 0.2929,
     "end_uses": {
@@ -217,7 +217,7 @@
      "unmet": 5.83,
      "zones": 21,
      "windows": 18,
-     "seconds": 22.3,
+     "seconds": 24.7,
      "warnings": 67,
      "wwr_total": 0.2929,
      "end_uses": {
@@ -253,7 +253,7 @@
      "unmet": 5.5,
      "zones": 21,
      "windows": 18,
-     "seconds": 22.7,
+     "seconds": 21.8,
      "warnings": 67,
      "wwr_total": 0.2929,
      "end_uses": {
@@ -271,7 +271,7 @@
      "unmet": 8.0,
      "zones": 21,
      "windows": 18,
-     "seconds": 21.8,
+     "seconds": 25.2,
      "warnings": 67,
      "wwr_total": 0.2821,
      "end_uses": {
@@ -296,7 +296,7 @@
     "unmet": 53.0,
     "zones": 15,
     "windows": 12,
-    "seconds": 16.3,
+    "seconds": 16.0,
     "warnings": 49,
     "wwr_total": 0.7,
     "end_uses": {
@@ -315,7 +315,7 @@
      "unmet": 5.17,
      "zones": 15,
      "windows": 12,
-     "seconds": 15.5,
+     "seconds": 15.4,
      "warnings": 49,
      "wwr_total": 0.4,
      "end_uses": {
@@ -333,7 +333,7 @@
      "unmet": 14.0,
      "zones": 15,
      "windows": 12,
-     "seconds": 16.0,
+     "seconds": 15.7,
      "warnings": 49,
      "wwr_total": 0.4,
      "end_uses": {
@@ -351,7 +351,7 @@
      "unmet": 5.17,
      "zones": 15,
      "windows": 12,
-     "seconds": 16.1,
+     "seconds": 14.9,
      "warnings": 49,
      "wwr_total": 0.4,
      "end_uses": {
@@ -369,7 +369,7 @@
      "unmet": 14.0,
      "zones": 15,
      "windows": 12,
-     "seconds": 15.9,
+     "seconds": 15.0,
      "warnings": 49,
      "wwr_total": 0.4,
      "end_uses": {

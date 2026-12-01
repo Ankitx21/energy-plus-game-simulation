@@ -1,6 +1,6 @@
 # Office energy check for any building shape
 
-**Status:** O0–O4 done. **O4 = GO:** any shape can be worked out from its zones simulated one at a time (yearly cooling within 0.4% typical, same compliance level on 24/25 offices, all rankings right): [o4_pieces/REPORT.md](o4_pieces/REPORT.md). Next: O5, train the ML on pieces.
+**Status:** O0–O5 done. O5 pilot: a first neural network on 2,400 pieces gives whole offices within 2.7% typical (worst 9.4%) of full EnergyPlus ([o5_pilot/REPORT.md](o5_pilot/REPORT.md)). Next: O6, 40,000 pieces + final model + system layer.
 
 **Standard:** results follow ECSBC 2024's whole building performance method: the design is compared with an automatic code baseline, giving energy per m² (MEPI), savings (PES) and the compliance level. See [PLAN.md](PLAN.md).
 
@@ -30,6 +30,7 @@ Any shape breaks down into the same two kinds of pieces: **perimeter zones** (on
 | [o2_geometry/](o2_geometry/) | Templates → ECSBC perimeter/core zones, with tests and pictures |
 | [o3_full_model/](o3_full_model/) | Full EnergyPlus model (proposed + ECSBC baseline), runner, compliance calculation, gate |
 | [o4_pieces/](o4_pieces/) | Go/no-go test: full building vs zones simulated one at a time (25 offices) |
+| [o5_pilot/](o5_pilot/) | Piece definition, sampler, first models, learning curve |
 | [PROCESS.md](PROCESS.md) | **Every method we use, explained in plain language.** Each task adds a chapter |
 
 Code and results go in subfolders per task (`o2_geometry/`, `o3_full_model/`, ...), as in [surrogate/](../surrogate/).

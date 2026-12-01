@@ -32,6 +32,26 @@ SCHEDULES = {
 }
 # [ASSUMPTION] weekends and holidays: building closed (night values, AC off). The code's table shows weekdays only.
 
+
+def office_schedules(start=9, end=18, last=None):
+    """The code's office day (Table 12.13) moved to other hours: people arrive at `start`, leave at `end`.
+    Same shape as the code: arrival hour before `start`, lunch dip 13:00-14:00, last full hour, leaving hour,
+    AC on 2 h before start until 2 h after end. `last` cuts the day short (Saturday half day)."""
+    end_ = end if last is None else min(end, last)
+    out = {k: [] for k in SCHEDULES}
+    for h in H:
+        arrive, occ, lunch = h == start - 1, start <= h < end_, h == 13 and start <= 13 < end_
+        lastfull, leave, after = h == end_ - 1, h == end_, h == end_ + 1
+        out["occupancy"].append(0.20 if arrive else 0.50 if lunch else 0.95 if occ else 0.30 if leave else 0.0)
+        out["lighting"].append(0.90 if arrive else 0.50 if lunch else 0.95 if lastfull else 0.90 if occ else
+                               0.50 if leave else 0.30 if after else 0.10)
+        out["equipment"].append(0.10 if arrive or after else 0.80 if lunch else 0.90 if occ else 0.50 if leave else 0.0)
+        out["hvac"].append(1 if start - 2 <= h < end_ + 2 else 0)
+    return out
+
+
+assert office_schedules(9, 18) == SCHEDULES, "the shifted schedule must reproduce ECSBC Table 12.13 at 9-18"
+
 # ---------------- materials (conductivity W/mK, density kg/m3, specific heat J/kgK) ----------------
 MAT = {
     "cement_plaster": (0.721, 1762, 840), "burnt_brick": (0.811, 1820, 880), "aac_block": (0.184, 642, 794),
@@ -56,6 +76,8 @@ def default_design(**changes):
         wall_u=0.6, wall_mass="medium", roof_u=0.4, roof_reflectance=0.3, ach=0.3,
         lpd=9.5, epd=10.0, m2_per_person=20.0, oa_per_person=2.5, oa_per_area=0.3,   # O1 sign-off; ASHRAE 62.1 office
         system="vrf", cop=None, setpoint=24.0, self_shading=True, label="proposed",
+        start=9, end=18, days=5,                       # office hours: code schedule at 9-18, 5 days (O5: editable)
+        wall_absorptance=0.6, fins=0.0,                # wall colour (0.6 mid-tone) and side fin depth, m (O5)
     )
     d.update(changes)
     return d
@@ -87,7 +109,7 @@ def baseline_designs(design):
     b = copy.deepcopy(design)
     b.update(
         wwr={k: v * scale for k, v in design["wwr"].items()},                 # same distribution over the facades [4(c)]
-        glass_u=3.00, glass_shgc=0.25, overhang=0.0,                          # Table 5.9, Temperate, latitude < 15 N
+        glass_u=3.00, glass_shgc=0.25, overhang=0.0, fins=0.0,                # Table 5.9, Temperate, latitude < 15 N; no shading
         wall_u=0.63 if A < 10000 else 0.55,                                   # Table 5.6 (business < 10,000 m2 AGA)
         roof_u=0.26, roof_reflectance=0.70,                                   # Table 5.3; cool roof 0.70 [4(e)]
         lpd=9.5,                                                              # Table 7.1, office building
@@ -172,14 +194,33 @@ def _with_insulation(base, u, r_surf, outside=True):
     return layers, u
 
 
-def _schedule(name, values24, weekend=None):
-    weekend = values24[0] if weekend is None else weekend      # building closed: the night value all day
-    f = [name, "Fraction", "Through: 12/31", "For: Weekdays SummerDesignDay"]
+def _day(values24):
+    f = []
     for h in range(24):
         if h == 23 or values24[h + 1] != values24[h]:
             f += [f"Until: {h + 1:02d}:00", values24[h]]
+    return f
+
+
+def _schedule(name, values24, weekend=None, saturday=None):
+    """Weekdays (and the summer design day) follow values24; Saturday its own day if given; other days closed."""
+    weekend = values24[0] if weekend is None else weekend      # building closed: the night value all day
+    f = [name, "Fraction", "Through: 12/31", "For: Weekdays SummerDesignDay", *_day(values24)]
+    if saturday is not None:
+        f += ["For: Saturday", *_day(saturday)]
     f += ["For: AllOtherDays", "Until: 24:00", weekend]
     return plain("Schedule:Compact", *f)
+
+
+def design_schedules(design):
+    """(weekday, saturday or None) per schedule: code hours by default; 5.5 days = Saturday until 13:00."""
+    wk = office_schedules(design["start"], design["end"])
+    sat = None
+    if design["days"] == 6:
+        sat = wk
+    elif design["days"] == 5.5:
+        sat = office_schedules(design["start"], design["end"], last=13)
+    return {k: (wk[k], sat[k] if sat else None) for k in wk}
 
 
 def _design_days():
@@ -209,8 +250,9 @@ def _hvac(design, zone_names, floors_of_zone, cooling_kw_guess):
     autosize = dict(cooling_coil_gross_rated_total_capacity="autosize", cooling_coil_gross_rated_sensible_heat_ratio="autosize")
     # Setpoint during AC hours, 32 C otherwise (AC is off then anyway). Without the night value EnergyPlus sizes the
     # equipment as if 24 C were held all night and never sees the 07:00 pull-down -> too small, unmet hours in the morning.
-    sp = [design["setpoint"] if on else 32.0 for on in SCHEDULES["hvac"]]
-    out = [_schedule("CoolingSP", sp, weekend=32.0).replace("Fraction", "Any Number", 1),
+    wk, sat = design_schedules(design)["hvac"]
+    setp = lambda day: [design["setpoint"] if on else 32.0 for on in day]
+    out = [_schedule("CoolingSP", setp(wk), weekend=32.0, saturday=setp(sat) if sat else None).replace("Fraction", "Any Number", 1),
            idf_obj("HVACTemplate:Thermostat", name="Office", constant_heating_setpoint=10.0,
                    cooling_setpoint_schedule_name="CoolingSP")]
     if sysname == "ideal":       # removes exactly the heat needed, no equipment: pure building physics (O4 loads test)
@@ -304,8 +346,8 @@ def build_idf(design, timestep=6, shadow_days=7, only=None, layout=None):
     # --- schedules ---
     add.append(plain("ScheduleTypeLimits", "Fraction", 0, 1, "Continuous"))
     add.append(plain("ScheduleTypeLimits", "Any Number"))
-    for k, v in SCHEDULES.items():
-        add.append(_schedule(k.upper() if k == "hvac" else k.capitalize(), v))
+    for k, (wk, sat) in design_schedules(design).items():
+        add.append(_schedule(k.upper() if k == "hvac" else k.capitalize(), wk, saturday=sat))
     add.append(plain("Schedule:Compact", "AlwaysOn", "Fraction", "Through: 12/31", "For: AllDays", "Until: 24:00", 1))
     add.append(plain("Schedule:Compact", "Activity", "Any Number", "Through: 12/31", "For: AllDays", "Until: 24:00", 120))  # [ASSUMPTION] W/person
 
@@ -314,7 +356,7 @@ def build_idf(design, timestep=6, shadow_days=7, only=None, layout=None):
     if design["wall_mass"] == "light":
         wall_layers = wall_layers + [("steel", 0.001)]      # metal skin outside the insulation; adds ~nothing to R
     roof_layers, roof_u = _with_insulation(ROOF_BASE, design["roof_u"], R_SURF["roof"])
-    add += _construction("ExtWall", wall_layers, absorptance=0.6)                  # [ASSUMPTION] mid-tone wall finish
+    add += _construction("ExtWall", wall_layers, absorptance=design["wall_absorptance"])   # wall colour (default 0.6 mid-tone)
     add += _construction("Roof", roof_layers, absorptance=1 - design["roof_reflectance"], thermal_abs=0.75)  # emittance 0.75 [4(e)]
     add += _construction("Partition", [("gypsum_board", 0.025)])
     slab = [("ceramic_tile", 0.010), ("rcc", 0.150), ("cement_plaster", 0.012)]      # floor surface: room side (tile) -> below
@@ -361,7 +403,14 @@ def build_idf(design, timestep=6, shadow_days=7, only=None, layout=None):
                     n_windows += 1
                     add.append(plain("FenestrationSurface:Detailed", f"{zn}_win", "Window", "Window", ext, None, None, None, 1, 4,
                                      *[c for v in verts for c in v]))
-                    if design["overhang"] > 0:
+                    if design["fins"] >= 0.05:                   # a vertical fin on each side (thinner = none; EnergyPlus cannot draw it)
+                        add.append(idf_obj("Shading:Fin", name=f"{zn}_fins", window_or_door_name=f"{zn}_win",
+                                           left_extension_from_window_door=0, left_distance_above_top_of_window=0,
+                                           left_distance_below_bottom_of_window=0, left_tilt_angle_from_window_door=90,
+                                           left_depth=design["fins"], right_extension_from_window_door=0,
+                                           right_distance_above_top_of_window=0, right_distance_below_bottom_of_window=0,
+                                           right_tilt_angle_from_window_door=90, right_depth=design["fins"]))
+                    if design["overhang"] >= 0.05:
                         add.append(idf_obj("Shading:Overhang", name=f"{zn}_overhang", window_or_door_name=f"{zn}_win",
                                            height_above_window_or_door=0, tilt_angle_from_window_door=90,
                                            left_extension_from_window_door_width=0, right_extension_from_window_door_width=0,

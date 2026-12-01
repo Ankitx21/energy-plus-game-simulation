@@ -331,3 +331,35 @@ Each piece runs in about 2 seconds. For the physics comparison the AC is "ideal"
   - big buildings and extreme courtyards aren't tested
   - per-zone results are less reliable than totals
 - **Files:** `office/o4_pieces/pieces_test.py`, `analyse.py`, `analysis.md`, `results.json`, `REPORT.md`. The builder (`o3_full_model/model.py`) gained the `only=` and `layout=` options and an ideal AC; the runner can read hourly loads and delete each run's files.
+
+## O5. Pilot: the first ML model on pieces
+
+- **What we did:**
+  1. Added your three inputs: office hours and days, wall colour, side fins.
+  2. Defined the "piece" the model learns.
+  3. Simulated 3,000 random pieces.
+  4. Trained first models, and tested them on pieces they had never seen and on the 25 whole offices from O4.
+
+  Results: [o5_pilot/REPORT.md](o5_pilot/REPORT.md).
+- **Why a pilot:** before spending time on the big run, we find out how accurate the model gets with more data. That tells us how many pieces O6 really needs.
+
+### What a "piece" is, in simple terms
+A piece is **one zone on its own**: a 10 m wide room with one outside wall, or a 10 × 10 m core. It's described by 24 numbers: which way it faces, how deep it is, which floor it's on, its glass, walls, roof, people, lights and hours. The model never sees the building's shape. The shape is turned into zones (O2), each zone into a piece, and the pieces' results are added up (O4).
+
+### How the pieces are chosen
+We use a **Latin hypercube**: every input's range is split into equal slices, and each slice is used once. So 3,000 pieces cover every range evenly, instead of bunching up by chance. For every piece, EnergyPlus (with the ideal AC) gives the heat to remove: per year, per month, at the peak hour, and as a typical day per month.
+
+### How the model learns
+- The model gets the 24 numbers plus a few **helpful combinations**, for example glass area per m² of floor × SHGC = "how much sun can enter". That's physics we already know, so the model doesn't have to discover it.
+- It learns in **log space**, so a 10% miss on a small load counts as much as a 10% miss on a big one.
+- 80% of the pieces are used for training; **20% are kept hidden** for testing.
+- Two kinds of model were tried: trees (LightGBM) and neural networks (3 networks, averaged). The networks won clearly.
+
+### What we found
+- With 2,400 training pieces, the network is **2.9%** off on a typical hidden piece. Every doubling of data cuts the error by about 35–40%, so more data clearly helps.
+- On the **25 real offices**, the predicted pieces added up to within **2.7%** typical, **9.4% worst**, of the full EnergyPlus building. All 25 are within 10%.
+- The bigger misses cluster in **efficient designs** and **single-storey buildings**: thin areas of the training data, fixed by more pieces.
+
+- **How we checked:** hidden test pieces; whole buildings never used for training; and the three new inputs each moved the energy in the right direction, with a hand check for the hours.
+- **What could go wrong:** the ML predicts heat to remove; electricity depends on the AC system, which is the system layer in O6. The weak areas above must be watched in O6.
+- **Files:** `office/o5_pilot/pieces.py`, `train_pilot.py`, `pilot_results.json`, `REPORT.md`. The model builder (`o3_full_model/model.py`) gained hours and days, wall colour and fins.
