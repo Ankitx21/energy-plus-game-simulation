@@ -25,12 +25,13 @@ class SimulationError(RuntimeError):
     pass
 
 
-def run(design, outdir, keep=True):
+def run(design, outdir, keep=True, **build):
+    """build: extra options for build_idf (only=, layout=). keep="none" deletes the run folder after reading it."""
     outdir = Path(outdir)
     if outdir.exists():
         shutil.rmtree(outdir)
     outdir.mkdir(parents=True)
-    idf, meta = build_idf(design)
+    idf, meta = build_idf(design, **build)
     (outdir / "in.idf").write_text(idf, encoding="utf-8")
     (outdir / "design.json").write_text(json.dumps(design, indent=1), encoding="utf-8")
     t = time.time()
@@ -44,13 +45,35 @@ def run(design, outdir, keep=True):
         raise SimulationError(f"{outdir}: exit {p.returncode}, {severe} severe, {fatal} fatal\n" +
                               "\n".join(l for l in err.splitlines() if "Severe" in l or "Fatal" in l or "~~~" in l)[:3000])
     res = parse(outdir / "eplusout.sql")
+    if design["system"] == "ideal":
+        res["hourly_cooling_kwh"] = hourly_ideal_cooling(outdir / "eplusout.sql")
     res.update(meta=meta, seconds=round(time.time() - t, 1), warnings=len(re.findall(r"\*\* Warning \*\*", err)))
+    if keep == "none":
+        shutil.rmtree(outdir, ignore_errors=True)
+        return res
     if not keep:
         for f in outdir.iterdir():
             if f.name not in ("eplusout.sql", "eplusout.err", "in.idf", "design.json"):
                 f.unlink()
     (outdir / "results.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     return res
+
+
+def hourly_ideal_cooling(sql):
+    """Zone name -> 8760 hourly cooling loads (kWh) of the ideal AC, including cooling the outdoor air."""
+    con = sqlite3.connect(sql)
+    try:
+        rows = con.execute("""SELECT d.KeyValue, r.Value FROM ReportData r
+            JOIN ReportDataDictionary d ON r.ReportDataDictionaryIndex = d.ReportDataDictionaryIndex
+            JOIN Time t ON r.TimeIndex = t.TimeIndex
+            WHERE d.Name = 'Zone Ideal Loads Supply Air Total Cooling Energy' AND d.ReportingFrequency = 'Hourly'
+            AND (t.WarmupFlag IS NULL OR t.WarmupFlag = 0) ORDER BY r.TimeIndex""").fetchall()
+    finally:
+        con.close()
+    out = {}
+    for k, v in rows:
+        out.setdefault(k.replace(" IDEAL LOADS AIR SYSTEM", "").upper(), []).append(v / 3.6e6)
+    return out
 
 
 def _table(con, report, table):
