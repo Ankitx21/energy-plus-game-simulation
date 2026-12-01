@@ -37,7 +37,7 @@ In an office floor, the area near the outside walls behaves very differently fro
 ```
             North
    ┌─────────────────────────┐
-   │╲     North perimeter   ╱│     Perimeter zone: within ~4.5 m of an outside wall.
+   │╲     North perimeter   ╱│     Perimeter zone: within 5 m of an outside wall (the code's rule).
    │  ╲───────────────────╱  │     Feels the sun, the outside temperature and the glass.
    │ W │                 │ E │     Each one faces a direction, so each behaves differently.
    │   │      CORE       │   │
@@ -50,7 +50,7 @@ In an office floor, the area near the outside walls behaves very differently fro
 
 This is the **5-zone model** (4 perimeter + 1 core). It is the standard for a rectangular floor.
 
-**Why ~4.5 m?** Sun through windows and heat through the wall mostly affect the first few metres of a room. 4.5 m (15 ft) is the depth used in ASHRAE 90.1 Appendix G and the US Department of Energy reference office models. We keep it fixed at first and can test other depths later.
+**Why 5 m?** Sun through windows and heat through the wall mostly affect the first few metres of a room. India's code (ECSBC 2024 and ECBC 2017) defines perimeter spaces as those **within 5 m** of an outside wall, so we use 5 m. (US practice, ASHRAE 90.1 and the DOE reference offices, uses 4.5 m / 15 ft.)
 
 **Why split at all?** With one zone, the east side's morning heat and the west side's afternoon heat get averaged. The model would say "fine" while the west side is too hot at 4 pm. Separate zones show which side overheats, when, and how big the AC must be for each part.
 
@@ -66,7 +66,7 @@ The general rule isn't "5 zones". It is **one perimeter zone per façade, plus c
 
 - An octagon has 8 façades, each facing a different direction (N, NE, E, ...), so it has 8 perimeter zones.
 - In a courtyard building, the inner façades face the courtyard, so they get perimeter zones too.
-- A wing narrower than 9 m (2 × 4.5 m) is all perimeter, with no core.
+- A wing narrower than 10 m (2 × 5 m) is all perimeter, with no core.
 
 Floors matter too: the **top floor** has the roof above it, the **ground floor** sits on the ground, and the **middle floors** have neither. So each piece is also labelled by floor position.
 
@@ -117,6 +117,10 @@ Task O4 measures how large these errors are **before** any ML is trained.
 | Surrogate | A trained model that predicts what EnergyPlus would say, in milliseconds |
 | Held-out data | Results kept away from training and used only to test the model |
 | Gate | The check that must pass before the next task starts |
+| ECSBC | Energy Conservation and Sustainable Building Code 2024, India's current code for commercial buildings (successor to ECBC 2017) |
+| Proposed / Baseline | The building as designed / the same building changed to code-minimum values, used as the yardstick |
+| MEPI | Modelled energy performance index: yearly energy ÷ net built-up area (kWh/m²) |
+| PES | Percentage energy savings of the proposed building compared with the baseline |
 
 ---
 
@@ -160,3 +164,40 @@ Loads split cleanly into pieces (each zone mostly feels its own façade), but a 
   - the default office loads may not match ECBC; they will be confirmed in O3
   - the system layer may not match EnergyPlus closely enough for chillers; O4 measures this
 - **Files:** `office/o1_scope/SCOPE.md`.
+
+## O1 (part 2). Following India's building energy code
+
+- **What we did:** read the official BEE texts of **ECSBC 2024** and **ECBC 2017**. The PDFs couldn't be read online, so we downloaded them and extracted the text locally. We wrote down the rules that matter for an energy tool in [o1_scope/ECSBC_RULES.md](o1_scope/ECSBC_RULES.md) and changed the scope to follow them.
+- **Why:** you asked the process to stick to the standard approach. An Indian architect will only trust and use results that follow the code's own method.
+
+### How the code's simulation method works
+The code doesn't say "use less than X kWh/m²". Instead, it compares the building **with itself**:
+1. Model the building **as designed** (the "proposed" model).
+2. Copy it and change it to the code's minimum values (the "baseline" model):
+   - the code's maximum U-values, SHGC and lighting
+   - window area capped at 40%
+   - a standard AC system (VRF for offices up to 12,500 m², a water-cooled chiller with VAV air handlers above that) at minimum efficiency
+   - the same shape, people and schedules
+   - simulated in **four orientations** and averaged, so the baseline doesn't depend on which way the building faces
+3. Simulate both for a full year with the same weather and schedules.
+4. Compare. If the proposed building uses no more energy per m² than the baseline, it meets **ECSBC**. If it saves at least 15%, it reaches **ECSBC+**; at least 25% (for a Bengaluru office), **Super ECSBC**.
+
+Because both models share the same people, equipment and schedules, the comparison isolates the **design decisions**: envelope, glass, lighting and AC. That is exactly what an early-design tool is for.
+
+### What the code confirmed about our method
+- **Zoning:** the code's default zoning **is** perimeter and core. Perimeter zones are within 5 m of an outside wall, with separate zones for the ground and top floors, and façades grouped within 45°. Our "pieces" are the code's zones, so we changed 4.5 m to 5 m.
+- **Software:** the code requires hourly simulation, thermal mass, part-load equipment curves, autosizing, and testing to ASHRAE Standard 140. EnergyPlus meets all of these, so our training data comes from a code-acceptable engine.
+
+### What it changed
+- Every result is now **proposed vs baseline**, giving MEPI, PES and the compliance level.
+- The ML must predict the baseline too, so the training ranges must include the code values (wall U 0.63, roof 0.26, glass U 3.0 and SHGC 0.25, LPD 9.5) and the baseline AC systems.
+- **Two modes:** compliance mode uses the code's fixed schedules, while "my building" mode lets users edit hours and loads but shows no compliance result. This reconciles "users can edit" with "follow the code".
+- **A free prescriptive check:** compare inputs with the code's limits, no simulation needed.
+
+- **How we checked it:** every number in ECSBC_RULES.md has its section or table number. Numbers read from scrambled table layouts are marked "confirm against the printed table".
+- **What could go wrong:**
+  - which code Karnataka enforces today (ECBC 2017 or ECSBC 2024) is still open
+  - the code gives no default people or equipment density, so we must choose and document one
+  - the Super ECSBC SHGC value looks misprinted
+  - our ML tool is not an approved compliance program; it estimates, and the full EnergyPlus model from O3 is what a real submission would use
+- **Files:** `office/o1_scope/ECSBC_RULES.md`, `office/o1_scope/SCOPE.md` (v2). The code PDFs are **not** in git, because BEE's copyright forbids copying them.
