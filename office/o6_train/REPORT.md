@@ -4,6 +4,8 @@
 
 **Timeline (PC clock):** 13:09 start → 14:44 pieces done (40,000 in 95 min, 0 failures) → 15:10 networks trained (26 min, 10 networks in parallel) → 15:17 system layer simulated and fitted.
 
+> **Update after O7:** the system layer described in section 3 is v1. O7 showed it overestimated DX electricity, especially at warm setpoints. It was replaced by **v2**: a setpoint term, fitted on the piece model's own profiles, using 150 fitting buildings. See [../o7_validate/REPORT.md](../o7_validate/REPORT.md). The coefficients in `system_layer.json` are now v2; v1 is kept as `coefficients_v1`.
+
 ## 1. Training data
 - **43,000 pieces:** 40,000 new (seed 1) plus the 3,000 from the pilot. Latin hypercube over 24 inputs (see [../o5_pilot/REPORT.md](../o5_pilot/REPORT.md)).
 - Each piece is one EnergyPlus run of a single zone with the ideal AC.
