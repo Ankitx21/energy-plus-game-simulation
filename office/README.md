@@ -1,6 +1,6 @@
 # Office energy check for any building shape
 
-**Status:** O0, O1 done (scope signed off: [o1_scope/SCOPE.md](o1_scope/SCOPE.md)). O2 (geometry engine) in progress.
+**Status:** O0, O1, O2 done (scope signed off: [o1_scope/SCOPE.md](o1_scope/SCOPE.md); zoning engine: [o2_geometry/REPORT.md](o2_geometry/REPORT.md)). Next: O3, the full EnergyPlus model (proposed + ECSBC baseline).
 
 **Standard:** results follow ECSBC 2024's whole building performance method: the design is compared with an automatic code baseline, giving energy per m² (MEPI), savings (PES) and the compliance level. See [PLAN.md](PLAN.md).
 
@@ -26,6 +26,8 @@ Any shape breaks down into the same two kinds of pieces: **perimeter zones** (on
 | File | What it is |
 |---|---|
 | [PLAN.md](PLAN.md) | Tasks O0–O9, each with a check it must pass before the next task starts |
+| [o1_scope/](o1_scope/) | Scope, inputs and the ECSBC 2024 rules we follow |
+| [o2_geometry/](o2_geometry/) | Templates → ECSBC perimeter/core zones, with tests and pictures |
 | [PROCESS.md](PROCESS.md) | **Every method we use, explained in plain language.** Each task adds a chapter |
 
 Code and results go in subfolders per task (`o2_geometry/`, `o3_full_model/`, ...), as in [surrogate/](../surrogate/).

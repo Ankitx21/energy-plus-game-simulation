@@ -201,3 +201,30 @@ Because both models share the same people, equipment and schedules, the comparis
   - the Super ECSBC SHGC value looks misprinted
   - our ML tool is not an approved compliance program; it estimates, and the full EnergyPlus model from O3 is what a real submission would use
 - **Files:** `office/o1_scope/ECSBC_RULES.md`, `office/o1_scope/SCOPE.md` (v2). The code PDFs are **not** in git, because BEE's copyright forbids copying them.
+
+## O2. Geometry engine
+
+- **What we did:** wrote [o2_geometry/geometry.py](o2_geometry/geometry.py). It turns a template (rectangle, L, U, courtyard, octagon) into a footprint and splits it into the zones ECSBC prescribes. Results and pictures: [o2_geometry/REPORT.md](o2_geometry/REPORT.md).
+- **Why:** every later step works zone by zone: the full EnergyPlus model in O3, the pieces in O4 and the ML in O5–O6. So the zoning must be right first.
+
+### How it works, step by step
+1. **Template → corner points.** Each template is a few sizes. For example, an L is two arm lengths and a wing depth, which give 6 corner points. At 0° the length runs west → east.
+2. **Rotation.** Every corner point is turned clockwise by the orientation, like a compass bearing.
+3. **Which way each wall faces.** The corners are listed so the building is always on the left as you walk along the walls. The outside is then on the right, so the direction perpendicular to the right is where the wall faces. That direction becomes a compass bearing (0° = north), then a group: N, E, S or W, whichever is within 45° (ECSBC §5.3.3).
+4. **The 5 m perimeter.** Every wall is moved 5 m into the building. Where two moved walls meet is the inner corner of the strips. Each wall's zone is the strip between the wall and its moved copy. Neighbouring strips meet on the diagonal that halves the corner.
+5. **The core.** What's left inside all the moved walls. In a courtyard building, the courtyard walls move outward into the building too, so the core is a ring.
+6. **Floors.** ECSBC wants the ground floor (on the soil) and the top floor (under the roof) separate. Identical middle floors are modelled once and multiplied.
+
+### How we checked it
+- **Areas add up:** perimeter zones + core = footprint, on 2,000 random buildings across all ranges and orientations.
+- **No gaps or overlaps:** 300 random points inside each building must each land in exactly one zone, which is 600,000 points in total. This catches strips that overlap, miss a corner or stick out.
+- **The 5 m rule itself:** every perimeter point is within 5 m of its wall, and every core point is at least 5 m from every wall.
+- **Known answers:** a 40 × 20 m rectangle has a 30 × 10 m core; an octagon's walls face the 8 compass points; a 10 m deep block has no core.
+- **The test can fail:** we broke the code on purpose (a 4 m strip, a missing zone) and the test caught both. A test that never fails proves nothing.
+- **By eye:** the SVG pictures in `o2_geometry/pictures/`, coloured by façade direction.
+
+- **What could go wrong:**
+  - Walls facing exactly 45° sit on the boundary between two groups; we send them clockwise (NE → E).
+  - At inside corners, the mitred split counts a small square as perimeter even though part of it is slightly more than 5 m from both walls. This is the standard split, and the effect on energy is small.
+  - Free-drawn shapes will need more checks later (a shape crossing itself, wings narrower than 10 m).
+- **Files:** `office/o2_geometry/geometry.py`, `test_geometry.py`, `draw.py`, `pictures/`, `REPORT.md`.
