@@ -1,6 +1,6 @@
 # O1: scope and inputs
 
-**Status:** draft v2 for sign-off (2026-12-01), now aligned with India's code (**ECSBC 2024**, whole building performance method). The rules are summarised in [ECSBC_RULES.md](ECSBC_RULES.md).
+**Status:** **signed off 2026-12-01**. Aligned with India's code (**ECSBC 2024**, whole building performance method). The rules are summarised in [ECSBC_RULES.md](ECSBC_RULES.md).
 
 **Decisions taken:**
 
@@ -84,7 +84,7 @@ The code fixes the hourly schedule shape but **gives no full values for people p
 | Value | Proposed default | Source |
 |---|---|---|
 | People | 5 per 100 m² (20 m² each) | ASHRAE 62.1 default for office space |
-| Equipment | **to decide** (common practice 8–11 W/m²) | to pick: NBC 2016 or ASHRAE 90.1 modelling guidance |
+| Equipment | **10 W/m²** | agreed 2026-12-01 (common practice 8–11 W/m²) |
 
 They are identical in both models, so they shift MEPI more than PES.
 

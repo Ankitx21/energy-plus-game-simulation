@@ -1,6 +1,6 @@
 # Office energy check for any building shape
 
-**Status:** O0 done. O1 (scope and inputs) draft v2, aligned with India's code ECSBC 2024, waiting for sign-off: [o1_scope/SCOPE.md](o1_scope/SCOPE.md), [o1_scope/ECSBC_RULES.md](o1_scope/ECSBC_RULES.md).
+**Status:** O0, O1 done (scope signed off: [o1_scope/SCOPE.md](o1_scope/SCOPE.md)). O2 (geometry engine) in progress.
 
 **Standard:** results follow ECSBC 2024's whole building performance method: the design is compared with an automatic code baseline, giving energy per m² (MEPI), savings (PES) and the compliance level. See [PLAN.md](PLAN.md).
 

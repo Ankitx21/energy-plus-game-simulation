@@ -6,7 +6,7 @@
 
 Both use the same simulation method. ECBC 2017's chapter 9 and ECSBC 2024's chapter 12 have the same structure, zoning rule and baseline AC map. This file summarises the rules in our own words with section numbers. The code text is not copied (BEE copyright). Check the printed tables before relying on any number for a real project.
 
-**Open point:** which code Karnataka currently enforces (ECBC 2017 or ECSBC 2024). We follow **ECSBC 2024** because it is the latest and its method is the same. Values can be switched later.
+**Decided (2026-12-01):** we follow **ECSBC 2024**.
 
 ---
 
