@@ -60,15 +60,17 @@ def system_features(profile_w, peak_w, design):
     cooling = float((p.sum(axis=1) * DAYS).sum() / 1000)                                  # kWh/m2 per year
     hot = float(((p * np.maximum(T_OUT - T_REF, 0)).sum(axis=1) * DAYS).sum() / 1000)     # kWh/m2 x K
     fan = peak_w * ac_hours_per_year(design) / 1000                                       # kWh/m2 if fans ran at peak size
-    return np.array([cooling, hot, fan])
+    warm = cooling * (design["setpoint"] - 24.0)          # a warmer setpoint lets the compressor work more efficiently
+    return np.array([cooling, hot, fan, warm])
 
 
 def predict_hvac(coefs, system, feats, cop):
-    a, b = coefs[system]["compressor"]
+    comp = coefs[system]["compressor"]                     # [a, b] (v1) or [a, b, g] (v2, with the setpoint term)
     c, d = coefs[system]["fans"]
     e, f = coefs[system]["pumps"]
-    cooling, hot, fan = feats
-    return {"compressor": (a * cooling + b * hot) / cop, "fans": c * fan + d * cooling, "pumps": e * fan + f * cooling}
+    cooling, hot, fan, warm = feats
+    compressor = (comp[0] * cooling + comp[1] * hot + (comp[2] * warm if len(comp) > 2 else 0.0)) / cop
+    return {"compressor": compressor, "fans": c * fan + d * cooling, "pumps": e * fan + f * cooling}
 
 
 # ---------------- fitting data ----------------
@@ -87,6 +89,10 @@ def designs(n=60, seed=11):
             roof_reflectance=round(rng.uniform(0.2, 0.7), 2), lpd=round(rng.uniform(4, 12), 1),
             epd=round(rng.uniform(6, 18), 1), start=rng.randint(7, 10), end=rng.randint(17, 21), days=rng.choice([5, 5.5, 6]),
             setpoint=rng.choice([23, 24, 25, 26]), label=f"s{len(out):03d}")
+        if len(out) >= 60:     # added after O7: also vary people, wall colour and fresh air (the first 60 stay as they were)
+            d.update(m2_per_person=round(rng.uniform(6, 22), 1), wall_absorptance=round(rng.uniform(0.25, 0.85), 2),
+                     oa_per_person=round(2.5 * rng.uniform(0.7, 1.5), 2))
+            d["oa_per_area"] = round(0.3 * d["oa_per_person"] / 2.5, 3)
         A = building_zones(t, d["orientation"], d["floors"], **d["sizes"])["footprint_area"] * d["floors"]
         if A > 20000:              # above 20,000 m2 the chiller system gets an economizer (ECSBC 6.3.5): a different system
             continue
@@ -152,8 +158,9 @@ def test(coefs, recs):
 
 if __name__ == "__main__":
     if sys.argv[1] == "data":
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 60     # the first 60 are the original fitting set (same seed)
         with ThreadPoolExecutor(12) as ex:
-            list(ex.map(one_building, designs()))
+            list(ex.map(one_building, designs(n)))
         print("data done")
     else:
         recs = [json.loads(f.read_text()) for f in sorted((HERE / "sysdata").glob("*.json"))]
