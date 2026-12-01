@@ -213,7 +213,12 @@ def _hvac(design, zone_names, floors_of_zone, cooling_kw_guess):
     out = [_schedule("CoolingSP", sp, weekend=32.0).replace("Fraction", "Any Number", 1),
            idf_obj("HVACTemplate:Thermostat", name="Office", constant_heating_setpoint=10.0,
                    cooling_setpoint_schedule_name="CoolingSP")]
-    if sysname == "split":
+    if sysname == "ideal":       # removes exactly the heat needed, no equipment: pure building physics (O4 loads test)
+        for z in zone_names:
+            out.append(idf_obj("HVACTemplate:Zone:IdealLoadsAirSystem", zone_name=z, template_thermostat_name="Office",
+                               system_availability_schedule_name="HVAC", **oa))
+        out.append(plain("Output:Variable", "*", "Zone Ideal Loads Supply Air Total Cooling Energy", "Hourly"))
+    elif sysname == "split":
         for z in zone_names:
             out.append(idf_obj("HVACTemplate:Zone:PTAC", zone_name=z, template_thermostat_name="Office",
                                system_availability_schedule_name="HVAC", supply_fan_operating_mode_schedule_name="HVAC",
@@ -267,8 +272,12 @@ def _hvac(design, zone_names, floors_of_zone, cooling_kw_guess):
     return out
 
 
-def build_idf(design, timestep=6, shadow_days=7):
+def build_idf(design, timestep=6, shadow_days=7, only=None, layout=None):
+    """only: set of zone names to keep; their inside walls become adiabatic (a zone simulated on its own, O4).
+    layout: (plan, floors) to use instead of the design's own zoning (standard shoebox pieces, O4)."""
     bz = building_zones(design["template"], design["orientation"], design["floors"], **design["sizes"])
+    if layout:
+        bz = {**bz, "plan": layout[0], "floors": layout[1]}
     plan, H = bz["plan"], design["floor_height"]
     core = plan[-1]
     has_core = core["area"] > 1e-3
@@ -328,6 +337,8 @@ def build_idf(design, timestep=6, shadow_days=7):
         zones = [z for z in plan if z["kind"] == "perimeter"] + ([core] if has_core else [])
         for zi, z in enumerate(zones):
             zn = f"{ftype}_{'core' if z['kind'] == 'core' else 'p%d_%s' % (zi, z['group'])}"
+            if only is not None and zn not in only:
+                continue
             zone_names.append(zn)
             floor_of[zn] = ftype
             add.append(idf_obj("Zone", name=zn, multiplier=mult, ceiling_height=H))
@@ -359,14 +370,14 @@ def build_idf(design, timestep=6, shadow_days=7):
                 for k, (a, b) in enumerate(((q, wq), (wq, wp), (wp, p))):
                     if math.dist(a, b) < 1e-6:
                         continue
-                    add.append(_interior(zn, ftype, a, b, z0, z1, has_core, k))
+                    add.append(_interior(zn, ftype, a, b, z0, z1, adiabatic=only is not None or (not has_core and k == 1)))
             else:
                 rings = [z["polygon"], *z["holes"]]
                 for r in rings:
                     for i in range(len(r)):
                         a, b = r[i], r[(i + 1) % len(r)]
                         if math.dist(a, b) > 1e-6:
-                            add.append(_interior(zn, ftype, a, b, z0, z1, True, None))
+                            add.append(_interior(zn, ftype, a, b, z0, z1, adiabatic=only is not None))
             # loads [O1 sign-off; ECSBC schedules]
             add.append(idf_obj("People", name=f"{zn}_people", zone_or_zonelist_or_space_or_spacelist_name=zn,
                                number_of_people_schedule_name="Occupancy", number_of_people_calculation_method="Area/Person",
@@ -406,9 +417,10 @@ def _edge_id(a, b):
     return f"{r(a)}_{r(b)}"           # IDF names can't contain commas
 
 
-def _interior(zn, ftype, a, b, z0, z1, has_core, k):
-    """Partition on plan edge a->b of zone zn; paired by name with the surface on b->a of the zone on the other side."""
-    if not has_core and k == 1:     # no core: the inner edge of a perimeter strip faces nothing we model
+def _interior(zn, ftype, a, b, z0, z1, adiabatic=False):
+    """Partition on plan edge a->b of zone zn; paired by name with the surface on b->a of the zone on the other side.
+    adiabatic: no zone on the other side (no core, or a zone simulated on its own) -> no heat through it."""
+    if adiabatic:
         return _surface(f"{zn}_in{_edge_id(a, b)}", "Wall", "Partition", zn, "Adiabatic", _wall(a, b, z0, z1))
     me = f"{ftype}_E{_edge_id(a, b)}"
     other = f"{ftype}_E{_edge_id(b, a)}"

@@ -38,3 +38,4 @@ surrogate/samples/
 surrogate/*.log
 surrogate/**/models/
 office/**/runs/
+office/**/cache/

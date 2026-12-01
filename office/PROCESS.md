@@ -295,3 +295,39 @@ It then simulates that copy **four times**, turned 0°, 90°, 180° and 270°, a
 
   All are listed in the report.
 - **Files:** `office/o3_full_model/idd.py`, `model.py`, `run.py`, `test_model.py`, `gate_results.json`, `REPORT.md`. The simulation folders (`runs/`) are not in git; any run can be recreated in seconds.
+
+## O4. Can any shape be worked out from its zones? (go / no-go)
+
+- **What we did:** took 25 offices of all five shapes and worked out each one three ways:
+  - **full:** the whole building in EnergyPlus
+  - **exact pieces:** every zone simulated on its own, results added up
+  - **standard pieces:** one standard room per zone type, scaled by area
+
+  We then compared the yearly cooling, the energy per m², the savings against the ECSBC baseline and the compliance level. Results: [o4_pieces/REPORT.md](o4_pieces/REPORT.md).
+- **Why:** this is the core idea of the project. If any shape is just a collection of standard zones, one trained model can handle every shape. Testing this before training any ML means we would learn it cheaply if it were false.
+
+### How "a zone on its own" is simulated
+The builder from O3 got two options:
+- **Keep only one zone:** its inside walls become "adiabatic" (no heat passes through), and the other zones simply aren't there, so they cast no shade either.
+- **Use a made-up layout:** for the standard pieces, a 10 × 5 m room with one outside wall facing the zone's direction, or a 10 × 10 m core.
+
+Each piece runs in about 2 seconds. For the physics comparison the AC is "ideal" (it removes exactly the heat needed), so differences come from the building, not the equipment.
+
+### What the results mean
+- **Building totals:** pieces add up to the full building within 0.4% typically (worst 2.4%). With real AC, the energy per m² is within 0.6% typically (worst 4.3%).
+- **Compliance:** the same level on 24 of 25 offices. The one miss was 24.7% vs 25.2% savings, right on the 25% line. So the tool will warn when a result is within about 2 points of a threshold.
+- **Ranking:** every pair of designs is put in the right order.
+- **The surprise:** per zone, the core comes out too low when alone. In the real building, perimeter heat leaks into the core through the inside walls. The heat doesn't disappear; it just stays in the perimeter piece. So totals are right but the split between zones moves. Per-zone results get a caution label for now.
+- **Self-shading** (one wing shading another) mattered less than expected, under 1%, because the Bengaluru sun is high most of the year.
+
+### How we checked
+- 25 buildings: random ones plus deliberately efficient ones, so every compliance level appears.
+- About 3,500 EnergyPlus runs.
+- The same compliance calculation as O3 was used for both methods.
+- We checked that EnergyPlus already multiplies zone results by the floor multiplier (it does, exactly ×2), so nothing is double counted.
+
+- **What could go wrong:**
+  - chillers aren't tested yet (they need the system layer)
+  - big buildings and extreme courtyards aren't tested
+  - per-zone results are less reliable than totals
+- **Files:** `office/o4_pieces/pieces_test.py`, `analyse.py`, `analysis.md`, `results.json`, `REPORT.md`. The builder (`o3_full_model/model.py`) gained the `only=` and `layout=` options and an ideal AC; the runner can read hourly loads and delete each run's files.
