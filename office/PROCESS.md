@@ -74,7 +74,7 @@ Floors matter too: the **top floor** has the roof above it, the **ground floor**
 
 Each perimeter zone is mostly affected by **its own** façade: its direction, its glass, its shading, its wall. Its cooling **per m²** hardly depends on the rest of the building. So:
 
-1. Simulate a single representative zone (a **shoebox**: one room with one outside wall) for each kind of piece: "west-facing, 40% glass, 4.5 m deep, middle floor".
+1. Simulate a single representative zone (a **shoebox**: one room with one outside wall) for each kind of piece: "west-facing, 40% glass, 5 m deep, middle floor".
 2. Its result per m² stands in for every zone of that kind.
 3. Building cooling = Σ (per-m² result of each piece × the area of that piece).
 
