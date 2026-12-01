@@ -1,0 +1,392 @@
+{
+ "cases": {
+  "rect_split": {
+   "mepi": 100.6,
+   "unmet": 29.83,
+   "zones": 15,
+   "windows": 12,
+   "seconds": 16.7,
+   "warnings": 20,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 37.8,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 11.4,
+    "Pumps": 0.0,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "rect_vrf": {
+   "mepi": 91.2,
+   "unmet": 20.0,
+   "zones": 15,
+   "windows": 12,
+   "seconds": 17.7,
+   "warnings": 49,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 28.3,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 11.4,
+    "Pumps": 0.0,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "rect_chiller_vav": {
+   "mepi": 94.9,
+   "unmet": 114.5,
+   "zones": 15,
+   "windows": 12,
+   "seconds": 58.0,
+   "warnings": 20,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 31.4,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 5.3,
+    "Pumps": 6.2,
+    "Heat Rejection": 0.5
+   },
+   "problems": []
+  },
+  "rect_chiller_fcu": {
+   "mepi": 102.0,
+   "unmet": 33.17,
+   "zones": 15,
+   "windows": 12,
+   "seconds": 56.3,
+   "warnings": 18,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 42.0,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 4.8,
+    "Pumps": 3.6,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "L_vrf": {
+   "mepi": 90.1,
+   "unmet": 21.0,
+   "zones": 21,
+   "windows": 18,
+   "seconds": 24.2,
+   "warnings": 67,
+   "wwr_total": 0.4357,
+   "end_uses": {
+    "Cooling": 27.6,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 11.1,
+    "Pumps": 0.0,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "U_split": {
+   "mepi": 88.2,
+   "unmet": 15.83,
+   "zones": 27,
+   "windows": 24,
+   "seconds": 31.4,
+   "warnings": 85,
+   "wwr_total": 0.29600000000000004,
+   "end_uses": {
+    "Cooling": 26.3,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 10.4,
+    "Pumps": 0.0,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "courtyard_fcu": {
+   "mepi": 100.1,
+   "unmet": 35.83,
+   "zones": 18,
+   "windows": 16,
+   "seconds": 61.9,
+   "warnings": 21,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 40.5,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 4.6,
+    "Pumps": 3.5,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "octagon_vrf": {
+   "mepi": 98.5,
+   "unmet": 33.5,
+   "zones": 27,
+   "windows": 24,
+   "seconds": 30.9,
+   "warnings": 85,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 33.2,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 13.9,
+    "Pumps": 0.0,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "narrow_1floor_split": {
+   "mepi": 103.7,
+   "unmet": 0.0,
+   "zones": 4,
+   "windows": 4,
+   "seconds": 8.1,
+   "warnings": 22,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 35.5,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 16.7,
+    "Pumps": 0.0,
+    "Heat Rejection": 0.0
+   },
+   "problems": []
+  },
+  "big_courtyard_vav": {
+   "mepi": 86.6,
+   "unmet": 195.0,
+   "zones": 27,
+   "windows": 24,
+   "seconds": 58.9,
+   "warnings": 33,
+   "wwr_total": 0.4,
+   "end_uses": {
+    "Cooling": 24.0,
+    "Heating": 0.0,
+    "Interior Lighting": 28.8,
+    "Interior Equipment": 22.7,
+    "Fans": 5.1,
+    "Pumps": 5.5,
+    "Heat Rejection": 0.5
+   },
+   "problems": []
+  }
+ },
+ "demos": {
+  "good_office": {
+   "proposed": {
+    "mepi": 57.9,
+    "unmet": 18.5,
+    "zones": 21,
+    "windows": 18,
+    "seconds": 21.2,
+    "warnings": 67,
+    "wwr_total": 0.2929,
+    "end_uses": {
+     "Cooling": 13.6,
+     "Heating": 0.0,
+     "Interior Lighting": 15.1,
+     "Interior Equipment": 22.7,
+     "Fans": 6.5,
+     "Pumps": 0.0,
+     "Heat Rejection": 0.0
+    }
+   },
+   "baselines": [
+    {
+     "mepi": 83.4,
+     "unmet": 5.83,
+     "zones": 21,
+     "windows": 18,
+     "seconds": 22.3,
+     "warnings": 67,
+     "wwr_total": 0.2929,
+     "end_uses": {
+      "Cooling": 23.0,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 9.0,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    },
+    {
+     "mepi": 83.9,
+     "unmet": 8.0,
+     "zones": 21,
+     "windows": 18,
+     "seconds": 22.0,
+     "warnings": 67,
+     "wwr_total": 0.2821,
+     "end_uses": {
+      "Cooling": 23.3,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 9.1,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    },
+    {
+     "mepi": 83.4,
+     "unmet": 5.5,
+     "zones": 21,
+     "windows": 18,
+     "seconds": 21.9,
+     "warnings": 67,
+     "wwr_total": 0.2929,
+     "end_uses": {
+      "Cooling": 22.9,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 9.0,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    },
+    {
+     "mepi": 83.9,
+     "unmet": 8.0,
+     "zones": 21,
+     "windows": 18,
+     "seconds": 22.2,
+     "warnings": 67,
+     "wwr_total": 0.2821,
+     "end_uses": {
+      "Cooling": 23.3,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 9.1,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    }
+   ],
+   "baseline_mepi": 83.7,
+   "pes": 30.7,
+   "level": "Super ECSBC",
+   "unmet_ok": true
+  },
+  "glass_box": {
+   "proposed": {
+    "mepi": 124.7,
+    "unmet": 53.0,
+    "zones": 15,
+    "windows": 12,
+    "seconds": 16.3,
+    "warnings": 49,
+    "wwr_total": 0.7,
+    "end_uses": {
+     "Cooling": 47.4,
+     "Heating": 0.0,
+     "Interior Lighting": 33.3,
+     "Interior Equipment": 22.7,
+     "Fans": 21.2,
+     "Pumps": 0.0,
+     "Heat Rejection": 0.0
+    }
+   },
+   "baselines": [
+    {
+     "mepi": 84.8,
+     "unmet": 5.17,
+     "zones": 15,
+     "windows": 12,
+     "seconds": 15.8,
+     "warnings": 49,
+     "wwr_total": 0.4,
+     "end_uses": {
+      "Cooling": 23.8,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 9.5,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    },
+    {
+     "mepi": 86.7,
+     "unmet": 14.0,
+     "zones": 15,
+     "windows": 12,
+     "seconds": 16.4,
+     "warnings": 49,
+     "wwr_total": 0.4,
+     "end_uses": {
+      "Cooling": 25.1,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 10.1,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    },
+    {
+     "mepi": 84.8,
+     "unmet": 5.17,
+     "zones": 15,
+     "windows": 12,
+     "seconds": 16.3,
+     "warnings": 49,
+     "wwr_total": 0.4,
+     "end_uses": {
+      "Cooling": 23.8,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 9.5,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    },
+    {
+     "mepi": 86.7,
+     "unmet": 14.0,
+     "zones": 15,
+     "windows": 12,
+     "seconds": 16.1,
+     "warnings": 49,
+     "wwr_total": 0.4,
+     "end_uses": {
+      "Cooling": 25.1,
+      "Heating": 0.0,
+      "Interior Lighting": 28.8,
+      "Interior Equipment": 22.7,
+      "Fans": 10.1,
+      "Pumps": 0.0,
+      "Heat Rejection": 0.0
+     }
+    }
+   ],
+   "baseline_mepi": 85.8,
+   "pes": -45.4,
+   "level": "does not comply",
+   "unmet_ok": true
+  }
+ }
+}
