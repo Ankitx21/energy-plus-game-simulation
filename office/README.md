@@ -1,6 +1,6 @@
 # Office energy check for any building shape
 
-**Status:** O0–O5 done. O5 pilot: a first neural network on 2,400 pieces gives whole offices within 2.7% typical (worst 9.4%) of full EnergyPlus ([o5_pilot/REPORT.md](o5_pilot/REPORT.md)). Next: O6, 40,000 pieces + final model + system layer.
+**Status:** O0–O6 done. O6: final model on 43,000 pieces (yearly cooling per zone within 0.58% typical; whole offices within 1.84% typical, 5.75% worst) + system layer for split / VRF / chillers (energy per m² within 1–3% typical): [o6_train/REPORT.md](o6_train/REPORT.md). O7 (final check on 150 new offices) running.
 
 **Standard:** results follow ECSBC 2024's whole building performance method: the design is compared with an automatic code baseline, giving energy per m² (MEPI), savings (PES) and the compliance level. See [PLAN.md](PLAN.md).
 
@@ -31,6 +31,7 @@ Any shape breaks down into the same two kinds of pieces: **perimeter zones** (on
 | [o3_full_model/](o3_full_model/) | Full EnergyPlus model (proposed + ECSBC baseline), runner, compliance calculation, gate |
 | [o4_pieces/](o4_pieces/) | Go/no-go test: full building vs zones simulated one at a time (25 offices) |
 | [o5_pilot/](o5_pilot/) | Piece definition, sampler, first models, learning curve |
+| [o6_train/](o6_train/) | 40,000-piece training run, final model, system layer (cooling → electricity) |
 | [PROCESS.md](PROCESS.md) | **Every method we use, explained in plain language.** Each task adds a chapter |
 
 Code and results go in subfolders per task (`o2_geometry/`, `o3_full_model/`, ...), as in [surrogate/](../surrogate/).

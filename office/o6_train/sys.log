@@ -1,0 +1,129 @@
+data done
+{
+ "coefficients": {
+  "split": {
+   "compressor": [
+    0.8975651720473024,
+    0.040989207461422296
+   ],
+   "fans": [
+    0.03639820287236634,
+    0.020315437983193234
+   ],
+   "pumps": [
+    0.0,
+    0.0
+   ]
+  },
+  "vrf": {
+   "compressor": [
+    0.5653322925169604,
+    0.08801966718382755
+   ],
+   "fans": [
+    0.03639820287236634,
+    0.020315437983193234
+   ],
+   "pumps": [
+    0.0,
+    0.0
+   ]
+  },
+  "chiller_vav": {
+   "compressor": [
+    0.993550211978769,
+    0.10759573969033519
+   ],
+   "fans": [
+    0.0,
+    0.038109389932430245
+   ],
+   "pumps": [
+    0.026570305561631778,
+    0.0
+   ]
+  },
+  "chiller_fcu": {
+   "compressor": [
+    0.8622352639007018,
+    0.048221524572880786
+   ],
+   "fans": [
+    0.0,
+    0.03616397380712142
+   ],
+   "pumps": [
+    0.010638355601576655,
+    0.007191192523660445
+   ]
+  }
+ },
+ "fit_on": 42,
+ "tested_on": 18,
+ "test": {
+  "split": {
+   "hvac_median_%": 2.4,
+   "hvac_worst_%": 12.9,
+   "mepi_median_%": 1.09,
+   "mepi_worst_%": 4.62,
+   "mepi_within5": "18/18"
+  },
+  "vrf": {
+   "hvac_median_%": 5.5,
+   "hvac_worst_%": 17.7,
+   "mepi_median_%": 1.96,
+   "mepi_worst_%": 6.9,
+   "mepi_within5": "15/18"
+  },
+  "chiller_vav": {
+   "hvac_median_%": 4.3,
+   "hvac_worst_%": 17.3,
+   "mepi_median_%": 1.82,
+   "mepi_worst_%": 7.52,
+   "mepi_within5": "17/18"
+  },
+  "chiller_fcu": {
+   "hvac_median_%": 3.0,
+   "hvac_worst_%": 5.0,
+   "mepi_median_%": 1.4,
+   "mepi_worst_%": 2.13,
+   "mepi_within5": "18/18"
+  }
+ },
+ "train": {
+  "split": {
+   "hvac_median_%": 4.9,
+   "hvac_worst_%": 12.8,
+   "mepi_median_%": 2.3,
+   "mepi_worst_%": 8.3,
+   "mepi_within5": "40/42"
+  },
+  "vrf": {
+   "hvac_median_%": 9.1,
+   "hvac_worst_%": 22.1,
+   "mepi_median_%": 3.59,
+   "mepi_worst_%": 14.13,
+   "mepi_within5": "33/42"
+  },
+  "chiller_vav": {
+   "hvac_median_%": 2.5,
+   "hvac_worst_%": 22.0,
+   "mepi_median_%": 1.08,
+   "mepi_worst_%": 9.37,
+   "mepi_within5": "40/42"
+  },
+  "chiller_fcu": {
+   "hvac_median_%": 2.1,
+   "hvac_worst_%": 6.9,
+   "mepi_median_%": 0.99,
+   "mepi_worst_%": 4.05,
+   "mepi_within5": "42/42"
+  }
+ },
+ "max_unmet_hours": {
+  "split": 131.33,
+  "vrf": 148.83,
+  "chiller_vav": 453.83,
+  "chiller_fcu": 381.17
+ }
+}

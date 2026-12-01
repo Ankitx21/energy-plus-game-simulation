@@ -1,0 +1,226 @@
+{
+ "n_pieces": 43000,
+ "n_train": 38700,
+ "n_test": 4300,
+ "features": [
+  "core",
+  "sin_facing",
+  "cos_facing",
+  "wall_per_floor",
+  "glass_per_floor",
+  "wwr",
+  "glass_u",
+  "glass_shgc",
+  "solar_aperture",
+  "glass_ua",
+  "overhang_ratio",
+  "fins",
+  "wall_ua",
+  "wall_absorptance",
+  "ground",
+  "roof",
+  "roof_u",
+  "roof_reflectance",
+  "ach",
+  "floor_height",
+  "lpd",
+  "epd",
+  "people_w",
+  "oa_factor",
+  "setpoint",
+  "start",
+  "end",
+  "days",
+  "hours_week",
+  "mass_light",
+  "mass_medium",
+  "mass_heavy"
+ ],
+ "annual": {
+  "median_%": 0.58,
+  "p90_%": 1.68,
+  "within5": 99.7,
+  "within10": 100.0
+ },
+ "peak": {
+  "median_%": 1.3,
+  "p90_%": 3.57,
+  "within5": 96.2,
+  "within10": 99.6
+ },
+ "monthly": {
+  "median_%": 0.74,
+  "p90_%": 2.19,
+  "within5": 98.5,
+  "within10": 99.7
+ },
+ "shape_mean_abs_error_share": 0.00085,
+ "uncertain_flag": {
+  "flagged_median_%": 1.09,
+  "others_median_%": 0.55
+ },
+ "annual_ground": {
+  "median_%": 0.55,
+  "p90_%": 1.58,
+  "within5": 99.4,
+  "within10": 99.9
+ },
+ "annual_middle": {
+  "median_%": 0.62,
+  "p90_%": 1.78,
+  "within5": 99.5,
+  "within10": 100.0
+ },
+ "annual_top": {
+  "median_%": 0.61,
+  "p90_%": 1.72,
+  "within5": 99.9,
+  "within10": 100.0
+ },
+ "annual_single": {
+  "median_%": 0.58,
+  "p90_%": 1.67,
+  "within5": 99.8,
+  "within10": 100.0
+ },
+ "annual_core": {
+  "median_%": 0.4,
+  "p90_%": 1.05,
+  "within5": 99.8,
+  "within10": 100.0
+ },
+ "o4_buildings": {
+  "median_%": 1.84,
+  "worst_%": 5.75,
+  "within5": 23,
+  "within10": 25,
+  "n": 25,
+  "buildings": [
+   {
+    "label": "courtyard_1",
+    "ml_vs_full_%": 4.27,
+    "simulated_standard_vs_full_%": 3.7
+   },
+   {
+    "label": "courtyard_2",
+    "ml_vs_full_%": 3.8,
+    "simulated_standard_vs_full_%": 3.21
+   },
+   {
+    "label": "courtyard_3",
+    "ml_vs_full_%": 5.75,
+    "simulated_standard_vs_full_%": 2.86
+   },
+   {
+    "label": "courtyard_4",
+    "ml_vs_full_%": 4.98,
+    "simulated_standard_vs_full_%": 4.09
+   },
+   {
+    "label": "good_courtyard",
+    "ml_vs_full_%": 1.79,
+    "simulated_standard_vs_full_%": 1.28
+   },
+   {
+    "label": "good_L",
+    "ml_vs_full_%": 1.02,
+    "simulated_standard_vs_full_%": -0.56
+   },
+   {
+    "label": "good_octagon",
+    "ml_vs_full_%": -0.11,
+    "simulated_standard_vs_full_%": -1.49
+   },
+   {
+    "label": "good_rectangle",
+    "ml_vs_full_%": 0.57,
+    "simulated_standard_vs_full_%": -2.1
+   },
+   {
+    "label": "good_U",
+    "ml_vs_full_%": 1.84,
+    "simulated_standard_vs_full_%": 0.35
+   },
+   {
+    "label": "L_1",
+    "ml_vs_full_%": 4.12,
+    "simulated_standard_vs_full_%": 1.96
+   },
+   {
+    "label": "L_2",
+    "ml_vs_full_%": 2.27,
+    "simulated_standard_vs_full_%": -0.5
+   },
+   {
+    "label": "L_3",
+    "ml_vs_full_%": 1.52,
+    "simulated_standard_vs_full_%": 0.59
+   },
+   {
+    "label": "L_4",
+    "ml_vs_full_%": 1.71,
+    "simulated_standard_vs_full_%": 0.37
+   },
+   {
+    "label": "octagon_1",
+    "ml_vs_full_%": 0.76,
+    "simulated_standard_vs_full_%": -1.46
+   },
+   {
+    "label": "octagon_2",
+    "ml_vs_full_%": 5.34,
+    "simulated_standard_vs_full_%": 4.1
+   },
+   {
+    "label": "octagon_3",
+    "ml_vs_full_%": 2.67,
+    "simulated_standard_vs_full_%": 1.69
+   },
+   {
+    "label": "octagon_4",
+    "ml_vs_full_%": 0.07,
+    "simulated_standard_vs_full_%": -6.71
+   },
+   {
+    "label": "rectangle_1",
+    "ml_vs_full_%": 1.29,
+    "simulated_standard_vs_full_%": -2.5
+   },
+   {
+    "label": "rectangle_2",
+    "ml_vs_full_%": 1.4,
+    "simulated_standard_vs_full_%": -2.28
+   },
+   {
+    "label": "rectangle_3",
+    "ml_vs_full_%": 2.06,
+    "simulated_standard_vs_full_%": -1.09
+   },
+   {
+    "label": "rectangle_4",
+    "ml_vs_full_%": 3.72,
+    "simulated_standard_vs_full_%": 1.6
+   },
+   {
+    "label": "U_1",
+    "ml_vs_full_%": 3.97,
+    "simulated_standard_vs_full_%": 0.46
+   },
+   {
+    "label": "U_2",
+    "ml_vs_full_%": 2.75,
+    "simulated_standard_vs_full_%": 1.94
+   },
+   {
+    "label": "U_3",
+    "ml_vs_full_%": 1.61,
+    "simulated_standard_vs_full_%": -0.6
+   },
+   {
+    "label": "U_4",
+    "ml_vs_full_%": 0.71,
+    "simulated_standard_vs_full_%": 0.07
+   }
+  ]
+ }
+}
