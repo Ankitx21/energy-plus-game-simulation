@@ -37,3 +37,4 @@ surrogate/**/runs/
 surrogate/samples/
 surrogate/*.log
 surrogate/**/models/
+office/**/runs/

@@ -120,7 +120,7 @@ Fractions of the full value, by hour (weekday):
 | People (office) | 0 | 0 | 0.20 | 0.95 | 0.50 | 0.95 | 0.95 | 0.30 | 0 | 0 |
 | Lighting (office) | 0.10 | 0.10 | 0.90 | 0.90 | 0.50 | 0.90 | 0.95 | 0.50 | 0.30 | 0.10 |
 | Equipment (office) | 0 | 0 | 0.10 | 0.90 | 0.80 | 0.90 | 0.90 | 0.50 | 0.10 | 0 |
-| AC fans | off | **on** | on | on | on | on | on | on | off | off |
+| AC fans | off | **on** | on | on | on | on | on | on | **on** | off |
 
 *(Read from a scrambled table layout; how weekends are treated isn't clear in the extracted text. To confirm against the printed table.)*
 

@@ -228,3 +228,70 @@ Because both models share the same people, equipment and schedules, the comparis
   - At inside corners, the mitred split counts a small square as perimeter even though part of it is slightly more than 5 m from both walls. This is the standard split, and the effect on energy is small.
   - Free-drawn shapes will need more checks later (a shape crossing itself, wings narrower than 10 m).
 - **Files:** `office/o2_geometry/geometry.py`, `test_geometry.py`, `draw.py`, `pictures/`, `REPORT.md`.
+
+## O3. The full EnergyPlus model (in simple terms)
+
+- **What we did:** wrote a program that turns any office design into a complete EnergyPlus model with real AC. It also builds the ECSBC baseline automatically and calculates the compliance result. Results: [o3_full_model/REPORT.md](o3_full_model/REPORT.md).
+- **Why:** this is the "truth". Later, the fast pieces + ML method (O4–O7) will be judged against these full models. A real compliance submission would also use exactly this kind of model.
+
+### What an EnergyPlus model is
+EnergyPlus reads a text file (an **IDF**) that describes the building as a long list of objects: "here is a wall, made of this, between these points", "here is a person, present at these hours". It then calculates the year hour by hour. Our program **writes that file**. Nobody draws anything by hand.
+
+### How our program writes the file, step by step
+1. **Place and weather.** Bengaluru's location and its hourly weather for a typical year (the same file as the house model).
+2. **Design days, for sizing the AC.** Before the year is simulated, EnergyPlus works out how big every AC unit, fan, pump and chiller must be, using "design days": typical hot days from the weather statistics. We give it the hottest day of **each month**, not just one day, because the south side of a Bengaluru building gets most sun in **winter** (the sun is low in the south). With a single April design day, the south zones were sized too small. ECSBC also says to oversize cooling by 15%, so we do.
+3. **The code's office schedules.** For every hour of a weekday: how many people are in (fraction of full), how much lighting and equipment is on, and when the AC runs (07:00–20:00). These come from ECSBC Table 12.13. Weekends: building closed.
+4. **Walls and roof.** Each wall is a list of layers (plaster, brick or AAC block or a light panel, plus insulation). The program adds just enough insulation to hit the U-value the user asked for. The roof is a concrete slab with insulation on top (as the code wants), and its top surface reflects sunlight according to the user's roof colour.
+5. **Zones and surfaces.** For each floor type (ground, middle, top) we take O2's zones:
+   - every perimeter zone gets an outside wall, a floor and a ceiling (a roof on the top floor), and inside walls toward its neighbours and the core
+   - the inside walls are written in pairs, one from each side, so heat can flow between zones
+   - the ground floor sits on the ground
+   - floors between storeys exchange no heat (identical middle floors are modelled once, with a multiplier)
+6. **Windows.** On every outside wall, a band of glass whose area is the window-to-wall ratio of that wall's direction group, with the user's glass U-value, SHGC and light transmission. An optional overhang (chajja) sits over each window.
+7. **What heats the inside.** People (20 m² each), lights (W/m²), computers and equipment (10 W/m²), all following the code's schedules, plus outside air leaking in through the perimeter walls.
+8. **The real AC system.** EnergyPlus offers short "template" objects ("a VRF system", "a chiller plant with VAV air handlers"). Its ExpandObjects tool turns each into the full detail: coils, fans, pumps, pipes, controls, performance curves. We fill in the code's numbers:
+   - minimum efficiencies
+   - fan power
+   - chilled water at 6.7 °C supply and 13.3 °C return
+   - fresh outdoor air at the ASHRAE office rate
+   - one air handler per floor for VAV
+   - an economizer only for buildings over 20,000 m²
+9. **Thermostat.** 24 °C during AC hours. At night it's set to 32 °C (the AC is off anyway). This matters for sizing: without it, EnergyPlus assumes the building was held at 24 °C all night and sizes the AC too small for the 07:00 start.
+10. **Outputs.** EnergyPlus writes its results to a database. We read yearly electricity by end use (cooling, fans, pumps, heat rejection, lighting, equipment), floor and window areas, unmet hours and zone peak loads.
+
+### How the ECSBC baseline is made
+The program copies the design and changes it as ECSBC Table 12-1 says:
+- glass shrunk to at most 40% of the wall, spread over the façades the same way
+- glass U 3.0 / SHGC 0.25; wall U 0.63; roof U 0.26 with a cool roof
+- lighting 9.5 W/m²
+- AC = VRF (up to 12,500 m²) or water-cooled chiller + VAV (above), at minimum efficiency
+- no overhangs and no self-shading
+
+It then simulates that copy **four times**, turned 0°, 90°, 180° and 270°, and averages the four. Finally:
+- **MEPI** = yearly electricity ÷ floor area
+- **PES** = how much less the proposed uses than the baseline
+- **level**: ECSBC (no worse than the baseline), ECSBC+ (≥ 15% better) or Super ECSBC (≥ 25% better)
+
+### How we checked it
+- **Every template and every AC system** runs with no severe errors (10 designs).
+- **Areas:** EnergyPlus's own report gives exactly the floor area and window-to-wall ratios we designed.
+- **Hand calculations:** lighting and equipment energy match schedule × power × hours to within 1%.
+- **Unmet hours:** at most 195 (code limit 300); the AC really holds the temperature.
+- **Symmetry:** a rectangle turned 180° gives the same baseline energy. If rotation or geometry were wrong, this would show.
+- **Common sense:** the well-designed office saves 31% against its baseline (Super ECSBC); the glass box uses 45% more (fails). The order is right, and the size of the gap is plausible.
+- **Honest note:** EnergyPlus's heat balance report always closes, because one of its lines is calculated as the remainder. It proves the bookkeeping, not the physics.
+
+### What went wrong on the way (and what it taught us)
+1. Commas in names and a `;` in a comment broke the file. *Lesson: IDF is a strict text format, so check the very first runs for errors.*
+2. South zones overheated in winter. *Lesson: in Bengaluru the hardest sun on south glass comes in winter, so size on every month.*
+3. Parallel runs overwrote each other's temporary files. *Lesson: each run gets its own folder.*
+4. Chiller buildings ran short on humid mornings: an economizer the code doesn't require for small buildings, and sizing that ignored the 07:00 start. *Lesson: when a result looks wrong, find **when** and **where** it goes wrong (here: mornings, cores, hot months) before changing anything.*
+
+- **What could go wrong:**
+  - the rated COPs for VRF and split (3.5) are an assumption until the code's ISEER is converted properly
+  - the chiller size class is estimated
+  - some code values were read from scrambled tables
+  - lifts, exterior lights and server rooms are not included
+
+  All are listed in the report.
+- **Files:** `office/o3_full_model/idd.py`, `model.py`, `run.py`, `test_model.py`, `gate_results.json`, `REPORT.md`. The simulation folders (`runs/`) are not in git; any run can be recreated in seconds.
