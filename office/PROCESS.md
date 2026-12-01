@@ -400,3 +400,41 @@ The formulas were then tested on offices they hadn't seen.
   - offices left out of the system-layer fit
   - a 3-way rotation of the fit, so one lucky split couldn't make it look better
 - **Files:** `office/o6_train/` (simulate, train, system_layer, results, report). The large data and model files are not in git and can be recreated.
+
+## O7. Final check: the whole fast method vs full EnergyPlus
+
+- **What we did:** took 150 completely new offices (all shapes, all four AC systems, 1–10 floors, random hours and designs). For each, we ran the full EnergyPlus compliance check (5 simulations) and the fast method, then compared energy, savings, compliance level and ranking. Results: [o7_validate/REPORT.md](o7_validate/REPORT.md).
+- **Why:** O4–O6 tested the parts separately. O7 tests the finished chain exactly as the browser will run it.
+
+### The fast method, in simple terms
+1. Cut the design into zones (O2).
+2. Describe each zone as a piece and ask the model for its cooling (O6).
+3. Add the zones up into a building cooling profile.
+4. The system layer turns that into AC electricity; lighting and equipment come straight from the schedules.
+5. That gives energy per m² (MEPI).
+6. Do the same for the 4 ECSBC baseline rotations, then compare to get the savings % and the level.
+
+It takes about 0.3 seconds per office in Python, and will be faster in the browser.
+
+### What we found and fixed
+- **The first run** got energy within 2.8% typical, but showed a **bias**: AC electricity overestimated, especially VRF, and worse at higher setpoints.
+- **Cause:** the system layer didn't know that a warmer setpoint makes the AC more efficient, and it had been fitted on slightly different cooling profiles from the ones the tool uses.
+- **Fix:** added a setpoint term and refitted on 150 separate fitting buildings, using exactly what the tool feeds it. The O7 offices were never used for fitting; their EnergyPlus results stayed as they were and only the fast side was recomputed.
+- **Final:**
+  - energy within **1.3% typical (6.8% worst)**
+  - designs ranked correctly **99.8%** of the time
+  - ECSBC level right on **93%** of offices, and on **99%** of those not flagged "close to a boundary"
+
+### Why the savings % is harder than the energy
+Savings = (baseline − design) ÷ baseline. Two numbers that are each 1–2% off can make the difference 3–4 points off when the errors go opposite ways. So the tool should show savings rounded, and warn when they are within 3 points of a level threshold.
+
+- **How we checked:**
+  - offices never used for training or fitting
+  - every shape and AC system checked separately
+  - lighting and equipment checked against EnergyPlus (exact)
+  - every change to the method fitted on separate buildings, then re-scored on O7
+- **What could go wrong:**
+  - some full chiller models exceed the code's unmet-hours limit (sizing to raise before exporting models for submission)
+  - offices over 20,000 m² aren't covered
+  - the open O3 assumptions remain
+- **Files:** `office/o7_validate/` (fast, validate, refit_system_layer, results, report). The system layer coefficients (v2) are in `office/o6_train/system_layer.json`.
