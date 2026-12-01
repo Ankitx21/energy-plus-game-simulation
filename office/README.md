@@ -1,6 +1,6 @@
 # Office energy check for any building shape
 
-**Status:** O0 (setup) done. Next: O1, agree on scope and inputs. See [PLAN.md](PLAN.md).
+**Status:** O0 done. O1 (scope and inputs) drafted, waiting for sign-off: [o1_scope/SCOPE.md](o1_scope/SCOPE.md). See [PLAN.md](PLAN.md).
 
 ## The problem
 

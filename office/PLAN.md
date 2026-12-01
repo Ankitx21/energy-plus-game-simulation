@@ -11,7 +11,7 @@
 | **O0** | **Setup** | Create this folder, the plan and the process log | Folder in git |
 | **O1** | **Scope and inputs** | Agree on: shapes to support, inputs and ranges, office assumptions (hours, people, computers, AC type), perimeter depth, and what results to show | Input table signed off below |
 | **O2** | **Geometry engine** | Python code that takes a footprint (a list of corner points) and splits it into perimeter zones (with the direction each façade faces) and core zones. Also draws a picture of the result | Test shapes (rectangle, L, U, courtyard, octagon, a skewed shape): zone areas add up to the floor area; every outside wall belongs to exactly one perimeter zone; the pictures look right |
-| **O3** | **Full EnergyPlus model of any shape** | Build a complete multi-zone EnergyPlus model (IDF) of the real shape: every zone, every floor, the real walls between zones, and the building shading itself. This is the **"truth"** we compare against | Runs without errors for all test shapes; floor and window areas match the inputs; heat in ≈ heat out for each zone |
+| **O3** | **Full EnergyPlus model of any shape** | Build a complete multi-zone EnergyPlus model (IDF) of the real shape: every zone, every floor, the real walls between zones, the building shading itself, and the **real AC system** (split, VRF, chilled water + fan coils, chilled water + VAV) sized automatically. This is the **"truth"** we compare against | Runs without errors for all test shapes; floor and window areas match the inputs; heat in ≈ heat out for each zone |
 | **O4** | **Proof test (go / no-go)** | Take ~20 offices of different shapes. Run each two ways: (a) the full model from O3, (b) the separate pieces (shoeboxes), added up. Compare | Pieces added up give yearly cooling within **10%** of the full model on most buildings, and the ranking ("is design A better than B?") is right ≥ 95% of the time. **If this fails, the idea needs changing before any ML** |
 | **O5** | **Zone sampler + pilot** | Define the inputs of one piece (direction, depth, glass, walls, floor position...). Draw a few thousand pieces, simulate them, and train a first model. Check how accuracy improves with more data | Real accuracy numbers; decide how many runs the full set needs |
 | **O6** | **Full run + training** | Simulate the number O5 points to. Train the model (same method as the house model: a set of 5 neural networks) | Accuracy targets below met on held-out pieces |
@@ -31,6 +31,8 @@
 These are looser than the house model's targets because the pieces method adds its own error (see [PROCESS.md](PROCESS.md), "Where adding up pieces goes wrong"). O1 can tighten them.
 
 ## Inputs (proposed; agreed in O1)
+
+**Superseded:** the full list, ranges and AC systems are in [o1_scope/SCOPE.md](o1_scope/SCOPE.md).
 
 | Group | Input | Note |
 |---|---|---|
@@ -56,5 +58,5 @@ These are looser than the house model's targets because the pieces method adds i
 
 ## Open questions
 
-- Should the AC model stay "ideal" (as in the house model), or represent real office systems (split units, VRF, chillers)? The ideal version is simpler and good for comparing designs; real systems are needed for bills.
+- ~~Ideal or real AC?~~ Decided in O1: real systems, with a two-layer method (loads by pieces, systems per building).
 - How do we handle a courtyard's own climate? Probably ignore it at first and list it as a limit.

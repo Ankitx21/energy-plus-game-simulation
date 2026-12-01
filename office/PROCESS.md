@@ -129,3 +129,34 @@ Task O4 measures how large these errors are **before** any ML is trained.
 - **What we did:** created `office/` with this file, [README.md](README.md) (the problem) and [PLAN.md](PLAN.md) (tasks and gates).
 - **Why:** to keep the office work apart from the game and the house tool, and to write down the method before building anything, so each step can be checked against it.
 - **Files:** `office/README.md`, `office/PLAN.md`, `office/PROCESS.md`.
+
+## O1. Scope and inputs
+
+- **What we did:** agreed on the scope (templates first, editable office use, real AC systems, Bengaluru) and wrote the input list, ranges, systems and results in [o1_scope/SCOPE.md](o1_scope/SCOPE.md).
+- **Why:** every input we add means more simulation runs for training. So the list is fixed before anything is built, and only what users actually need goes in.
+
+### How the templates work
+Each template is a few numbers (lengths and wing depth) that a script turns into the corner points of a footprint, then rotates by the orientation. Every footprint becomes a polygon, so the same zoning code (O2) handles all of them, and free drawing later is just another way to get a polygon.
+
+### Why windows are set by direction group
+An octagon has 8 façades and a U has 8 too. Asking for a window share on every façade would be tedious. Instead, each façade joins the group (N, E, S, W) whose direction is closest to the way it faces (within ±45°). One rule works for every shape and any rotation.
+
+### How real AC systems work in EnergyPlus
+- **The ideal AC (house model)** removes exactly the heat needed, using no electricity. We then divided by a fixed efficiency (COP) in the browser.
+- **A real system** is modelled as equipment: a compressor or chiller, fans, pumps, coils. Its electricity depends on:
+  - **Outdoor temperature:** a compressor works harder when it's hotter outside.
+  - **Part load:** most equipment is less efficient when running well below its size.
+  - EnergyPlus uses **performance curves** for both, taken from manufacturer data.
+- **Autosizing:** EnergyPlus first simulates Bengaluru's design days (the hottest conditions, from the `.ddy` file) to work out how big each unit, fan and chiller must be. Then it runs the year with that equipment. If the equipment can't keep up, those are **unmet hours**.
+- **Moisture (latent load):** the cooling coil also condenses water out of humid air. In the monsoon this is a large share of the work, and the ideal AC in the house model mostly ignored it.
+- **Fresh outdoor air:** offices must bring in outside air for the people inside (ASHRAE 62.1 rate). The system has to cool and dry it, which is often a big part of office cooling.
+- **HVACTemplate:** writing a chiller plant by hand takes hundreds of IDF lines. EnergyPlus provides short template objects ("a fan-coil system with an air-cooled chiller"), and its ExpandObjects tool turns them into the full detail. We use those, so the systems follow EnergyPlus's own defaults.
+
+### The two layers
+Loads split cleanly into pieces (each zone mostly feels its own façade), but a chiller's efficiency depends on the whole building's load at that hour. So the ML predicts **loads per piece**, which add up to the building's hourly load. A **system layer** then turns that into electricity using the same kind of curves EnergyPlus uses. Details are in [SCOPE.md, section 4](o1_scope/SCOPE.md).
+
+- **How we check it:** the gate is your sign-off on SCOPE.md. The method itself is tested in O4.
+- **What could go wrong:**
+  - the default office loads may not match ECBC; they will be confirmed in O3
+  - the system layer may not match EnergyPlus closely enough for chillers; O4 measures this
+- **Files:** `office/o1_scope/SCOPE.md`.
