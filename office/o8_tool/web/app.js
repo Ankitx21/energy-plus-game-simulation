@@ -52,7 +52,8 @@ const endUses = (e) => ({ ...e.hvac, lighting: e.lighting, equipment: e.equipmen
 
 function summary(r) {
   const p = r.proposed;
-  return { "Energy (MEPI), kWh/m²·yr": p.mepi, "Savings vs ECSBC baseline, %": r.pes, "Cooling load, kWh/m²·yr": p.cooling_load,
+  return { "Total energy, MWh/yr": (p.mepi * p.floor_area) / 1000, "Total cooling load, MWh/yr": (p.cooling_load * p.floor_area) / 1000,
+           "Energy (MEPI), kWh/m²·yr": p.mepi,"Savings vs ECSBC baseline, %": r.pes, "Cooling load, kWh/m²·yr": p.cooling_load,
            "AC size, kW": (p.zone_peak_sum_w * p.floor_area) / 1000, "AC electricity, kWh/m²·yr": hvacSum(p),
            "Lighting, kWh/m²·yr": p.lighting, "Equipment, kWh/m²·yr": p.equipment };
 }
@@ -72,6 +73,8 @@ function tiles(r) {
     <div class="tile"><div class="k">Energy use (MEPI)</div><div class="v">${f1(p.mepi, 0)}</div><div class="s">kWh/m² per year · baseline ${f1(r.baseline_mepi, 0)}</div></div>
     <div class="tile"><div class="k">Cooling load (heat to remove)</div><div class="v">${f1(p.cooling_load, 0)}</div><div class="s">kWh/m² per year</div></div>
     <div class="tile"><div class="k">AC size (sum of zone peaks)</div><div class="v">${f1(kw, 0)} kW</div><div class="s">${f1(p.zone_peak_sum_w, 0)} W/m² · ${f1(kw / 3.517, 0)} TR · tends ~5% high</div></div>
+    <div class="tile"><div class="k">Total per year (whole building)</div><div class="v">${f1((p.mepi * p.floor_area) / 1000, 0)} MWh</div>
+      <div class="s">energy use · cooling load ${f1((p.cooling_load * p.floor_area) / 1000, 0)} MWh</div></div>
     <div class="tile"><div class="k">Floor area</div><div class="v">${f1(p.floor_area, 0)}</div><div class="s">m² · ${p.pieces.length} zone pieces</div></div>
   </div>${near}${big}`;
 }
