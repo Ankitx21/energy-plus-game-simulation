@@ -1,6 +1,6 @@
 # Office energy check for any building shape
 
-**Status:** O0–O7 done. **O7 (150 new offices):** the fast method gives energy per m² within 1.3% typical (6.8% worst) of full EnergyPlus, ranks designs right 99.8% of the time, and gives the right ECSBC level on 93% (99% when not flagged "close to a boundary"): [o7_validate/REPORT.md](o7_validate/REPORT.md). Next: O8, the browser tool.
+**Status:** O0–O8 done. **O8:** the browser tool runs the fast method offline and matches Python on all 150 O7 offices: [o8_tool/README.md](o8_tool/README.md). **O7b:** every one-input change moves cooling the right way (182/182). **O7 (150 new offices):** the fast method gives energy per m² within 1.3% typical (6.8% worst) of full EnergyPlus, ranks designs right 99.8% of the time, and gives the right ECSBC level on 93% (99% when not flagged "close to a boundary"): [o7_validate/REPORT.md](o7_validate/REPORT.md). Next: O9, try it with users.
 
 **Standard:** results follow ECSBC 2024's whole building performance method: the design is compared with an automatic code baseline, giving energy per m² (MEPI), savings (PES) and the compliance level. See [PLAN.md](PLAN.md).
 

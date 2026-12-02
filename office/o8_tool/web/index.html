@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office energy check - Bengaluru (ECSBC 2024)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+    --seq: #cce3fd, #9dc8f7, #6aabf1, #338ced, #2370cd, #1757ac, #0e3d7e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+      --border: rgba(255,255,255,0.10);
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--ink); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  form, section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+  legend { font-weight: 600; margin-bottom: 6px; }
+  label { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: 13px; }
+  label input, label select { width: 110px; flex: none; margin-left: auto; }
+  label small { color: var(--ink-2); }
+  input, select { padding: 4px 6px; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 6px; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+  .results { display: grid; gap: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .tile .k { color: var(--ink-2); font-size: 12px; }
+  .tile .v { font-size: 24px; font-weight: 600; }
+  .tile .s { color: var(--ink-2); font-size: 12px; }
+  .badge { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 18px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .note { border-left: 3px solid var(--warning); padding: 6px 10px; margin: 6px 0 0; font-size: 13px; }
+  .error { border-left: 3px solid var(--critical); padding: 8px 10px; background: var(--surface); border-radius: 6px; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1200px) { .two { grid-template-columns: 1fr; } }
+  svg text { fill: var(--ink-2); font-size: 11px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 4px 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink-2); font-weight: 500; }
+  button { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--axis); background: var(--page); color: var(--ink); cursor: pointer; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .muted { color: var(--ink-2); font-size: 12px; }
+  .hit { fill: transparent; }
+  .hit:hover { fill: var(--grid); fill-opacity: 0.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Office energy check</h1>
+  <p>Bengaluru · ECSBC 2024 whole building performance method · fast estimate from a model trained on 43,000 EnergyPlus runs (checked on 150 offices: energy within 1.3% typical)</p>
+</header>
+<main>
+  <form id="f" autocomplete="off">
+    <fieldset><legend>Building shape</legend>
+      <label>Shape <select name="template">
+        <option value="rectangle">Rectangle</option><option value="L">L-shape</option><option value="U">U-shape</option>
+        <option value="courtyard">Courtyard</option><option value="octagon">Octagon</option></select></label>
+      <div id="sizes"></div>
+      <label>Orientation <small>(° clockwise)</small><input name="orientation" type="number" min="0" max="359" step="1" value="0"></label>
+      <label>Floors<input name="floors" type="number" min="1" max="15" step="1" value="6"></label>
+      <label>Floor-to-floor height <small>m</small><input name="floor_height" type="number" min="3" max="4.5" step="0.1" value="3.6"></label>
+    </fieldset>
+    <fieldset><legend>Windows</legend>
+      <label>Window-to-wall, North<input name="wwr_N" type="number" min="0.1" max="0.9" step="0.01" value="0.4"></label>
+      <label>East<input name="wwr_E" type="number" min="0.1" max="0.9" step="0.01" value="0.4"></label>
+      <label>South<input name="wwr_S" type="number" min="0.1" max="0.9" step="0.01" value="0.4"></label>
+      <label>West<input name="wwr_W" type="number" min="0.1" max="0.9" step="0.01" value="0.4"></label>
+      <label>Glass U-value <small>W/m²K</small><input name="glass_u" type="number" min="1.2" max="5.8" step="0.1" value="2.8"></label>
+      <label>Glass SHGC<input name="glass_shgc" type="number" min="0.15" max="0.85" step="0.01" value="0.4"></label>
+      <label>Overhang depth <small>m</small><input name="overhang" type="number" min="0" max="2" step="0.1" value="0"></label>
+      <label>Side fin depth <small>m</small><input name="fins" type="number" min="0" max="1" step="0.1" value="0"></label>
+    </fieldset>
+    <fieldset><legend>Walls and roof</legend>
+      <label>Wall U-value <small>W/m²K</small><input name="wall_u" type="number" min="0.2" max="2.5" step="0.01" value="0.6"></label>
+      <label>Wall mass <select name="wall_mass"><option value="light">Light</option><option value="medium" selected>Medium</option><option value="heavy">Heavy</option></select></label>
+      <label>Wall solar absorptance <small>(0.2 white – 0.9 dark)</small><input name="wall_absorptance" type="number" min="0.2" max="0.9" step="0.05" value="0.6"></label>
+      <label>Roof U-value <small>W/m²K</small><input name="roof_u" type="number" min="0.2" max="2.5" step="0.01" value="0.4"></label>
+      <label>Roof reflectance<input name="roof_reflectance" type="number" min="0.1" max="0.8" step="0.05" value="0.3"></label>
+      <label>Air leakage <small>ach</small><input name="ach" type="number" min="0.1" max="1" step="0.05" value="0.3"></label>
+    </fieldset>
+    <fieldset><legend>Inside the office</legend>
+      <label>Lighting <small>W/m²</small><input name="lpd" type="number" min="3" max="14" step="0.1" value="9.5"></label>
+      <label>Equipment <small>W/m²</small><input name="epd" type="number" min="5" max="25" step="0.5" value="10"></label>
+      <label>Floor area per person <small>m²</small><input name="m2_per_person" type="number" min="4" max="25" step="0.5" value="20"></label>
+      <label>Fresh air per person <small>L/s</small><input name="oa_per_person" type="number" min="1.25" max="5" step="0.05" value="2.5"></label>
+      <label>Office opens <small>hour</small><input name="start" type="number" min="7" max="10" step="1" value="9"></label>
+      <label>Office closes <small>hour</small><input name="end" type="number" min="17" max="22" step="1" value="18"></label>
+      <label>Working days <select name="days"><option value="5">5 days</option><option value="5.5">5½ days</option><option value="6">6 days</option></select></label>
+    </fieldset>
+    <fieldset><legend>Air conditioning</legend>
+      <label>System <select name="system"><option value="split">Split units</option><option value="vrf" selected>VRF</option>
+        <option value="chiller_vav">Water-cooled chiller + VAV</option><option value="chiller_fcu">Air-cooled chiller + fan coils</option></select></label>
+      <label>Rated COP <small>blank = code minimum</small><input name="cop" type="number" min="2" max="8" step="0.1" placeholder="code"></label>
+      <label>Cooling setpoint <small>°C</small><input name="setpoint" type="number" min="22" max="27" step="0.5" value="24"></label>
+    </fieldset>
+  </form>
+
+  <div class="results" id="out"><section>Loading the model (5 MB)…</section></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
