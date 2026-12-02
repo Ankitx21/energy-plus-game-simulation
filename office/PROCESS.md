@@ -447,3 +447,23 @@ Savings = (baseline − design) ÷ baseline. Two numbers that are each 1–2% of
   - The larger % errors only appear on tiny effects, under 2% of the cooling.
   - It slightly overstates the roof's effect, by about 10–15%.
 - **What it does not do yet:** split the cooling into heat by source (glass, walls, roof, air, people, lights). That needs retraining with those parts as targets.
+
+## O8. The browser tool
+
+- **What we did:** put the fast method into a web page that runs entirely in the browser. See [o8_tool/README.md](o8_tool/README.md).
+- **How:**
+  1. `export.py` writes the trained networks (10 of them), the system layer and the Bengaluru weather into two files (5 MB).
+  2. `fast.js` repeats every step of the Python fast method in JavaScript: zones, pieces, networks, building profile, AC electricity, 4 baselines, level.
+  3. The page reads the form and redraws the results about 0.1 s after each change.
+- **How we checked it:** we ran the JavaScript on the 150 O7 offices and compared it with Python. The largest difference was 0.0001%, and the level was the same on all 150. So the browser gives exactly what O7 checked against EnergyPlus. We also opened it in a real browser (Chrome) and tried a rectangle, a rotated courtyard, the compare panel, switching shape, and an out-of-range value.
+- **What the user sees:**
+  - the level, with a warning near a level line
+  - energy by end use against the baseline
+  - cooling by month and over a typical day
+  - AC size
+  - the zone plan coloured by cooling
+  - a compare panel
+- **What could go wrong:**
+  - The page needs to be opened through a small local server, not double-clicked.
+  - Inputs outside the trained ranges are refused rather than guessed.
+  - Offices over 20,000 m² get a warning.
