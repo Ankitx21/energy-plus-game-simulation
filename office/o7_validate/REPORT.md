@@ -81,3 +81,62 @@ A fresh-air term and a part-load term were also tried, and neither improved the 
 - **Unmet hours:** some full chiller models reach up to 419 unmet hours (the code allows 300). The fast method copies what EnergyPlus does. For a real submission, the chiller sizing in the full model (O3) would need to be raised. This should be fixed before O3 models are exported for submissions.
 - **Not covered:** offices over 20,000 m² (they need an economizer, which the system layer wasn't fitted for), other cities, and the open O3 assumptions (ISEER → COP conversion; weekends treated as closed).
 - **Further improvement, if needed:** the savings % needs MEPI right to about 1%. The next step would be to simulate DX systems (split, VRF) inside each piece, as O4 did successfully, and train on the electricity directly, instead of using a formula.
+
+## Added 2026-12-02: variable by variable, and one change at a time
+
+### Each EnergyPlus output against the fast method ([variables.py](variables.py))
+**Cooling load (heat to remove, ideal AC):** 150 buildings the piece model never saw.
+
+| Variable | EnergyPlus avg | Fast avg | Typical error | Worst |
+|---|---|---|---|---|
+| Yearly cooling | 152.5 kWh/m² | 154.8 | 1.3% | 6.8% |
+| Monthly cooling | 12.70 kWh/m² | 12.89 | 1.3% | 9.1% |
+| Hourly, typical day (R² 0.995) | 29.1 W/m² | 29.5 | 1.5% | 23.9% |
+| Peak hour of the typical day | 46.8 W/m² | 47.7 | 1.6% | 7.8% |
+| Sum of zone peaks (AC size) | 75.4 W/m² | 79.4 | 5.3% | 15.9% (always high) |
+
+**Electricity by end use:** the 150 O7 offices.
+
+| Variable | EnergyPlus avg | Fast avg | Typical error | Worst |
+|---|---|---|---|---|
+| AC compressor | 39.6 kWh/m² | 39.8 | 2.6% | 14.2% |
+| Fans | 9.8 kWh/m² | 10.0 | 7.6% | 40.9% |
+| Pumps + tower (chillers) | 6.3 kWh/m² | 6.4 | 3.8% | 20.4% |
+| Lighting, equipment | | | exact | |
+
+**What this shows:**
+- The building physics matches within about 1.5%.
+- The weak spots are AC sizing (consistently about 5% high) and fans per building. Both come from the system layer, not from the zones method.
+
+### One change at a time ([one_change.py](one_change.py), [one_change.json](one_change.json))
+**Question:** does the model get the **size** of each heat gain or loss effect right, not only the total?
+
+**Test:**
+- 20 new offices (seed 77), each a base design plus 13 versions with **one** input changed.
+- That's 280 EnergyPlus runs with ideal AC, 0 failures.
+- For each version, compare the change in yearly cooling from the base (EnergyPlus vs fast).
+
+| Change | Avg effect, EnergyPlus | Avg effect, fast | Right direction* | Typical error in effect size |
+|---|---|---|---|---|
+| Setpoint (23 ↔ 26 °C) | 39.7 kWh/m² (26%) | 41.8 | 20/20 | 2.7% |
+| Glass SHGC (0.25 ↔ 0.65) | 26.1 (16%) | 26.8 | 20/20 | 5.2% |
+| Window-to-wall (0.25 ↔ 0.6) | 20.5 (12%) | 20.9 | 20/20 | 7.9% |
+| Lighting (5 ↔ 11 W/m²) | 19.0 (13%) | 19.2 | 20/20 | 1.6% |
+| Overhang (0 ↔ 1.2 m) | 17.7 (11%) | 17.6 | 20/20 | 8.8% |
+| Roof reflectance (0.25 ↔ 0.7) | 9.8 (6%) | 10.9 | 20/20 | 8.9% |
+| Roof U (0.25 ↔ 1.8) | 5.9 (4%) | 6.8 | 14/14 | 15.7% |
+| Wall colour (0.3 ↔ 0.8) | 3.6 (2%) | 3.7 | 16/16 | 4.0% |
+| Glass U (1.8 ↔ 5.0) | 3.5 (2%) | 3.8 | 10/10 | 11.4% |
+| Orientation (+90°) | 2.2 (1%) | 2.2 | 9/9 | 17.8% |
+| Wall U (0.4 ↔ 1.6) | 1.2 (0.7%) | 1.1 | 5/5 | 3.5% |
+| Wall mass (light ↔ heavy) | 1.1 (0.7%) | 1.3 | 7/7 | 26.6% |
+| Side fins (0 ↔ 0.6 m) | 0.4 (0.2%) | 0.9 | 1/1 | 37.5% |
+
+\* Counted only where EnergyPlus shows an effect of at least 1% of the building's cooling. Smaller effects are within noise.
+
+**What this shows:**
+- **Every effect goes the right way: 182/182.**
+- The big heat gains (sun through glass, window size, shading, lighting, setpoint) are sized within about 2–9%.
+- The larger % errors are all on effects of 2% or less of the building's cooling (wall mass, fins, orientation). In kWh they're small: at most about 1 kWh/m², under 1% of the cooling.
+- The roof is slightly overstated: the roof U effect is about 14% too large on average, roof reflectance about 11%.
+- Across all 280 versions, total cooling error is 1.9% typical, 7.5% worst.

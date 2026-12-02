@@ -438,3 +438,12 @@ Savings = (baseline − design) ÷ baseline. Two numbers that are each 1–2% of
   - offices over 20,000 m² aren't covered
   - the open O3 assumptions remain
 - **Files:** `office/o7_validate/` (fast, validate, refit_system_layer, results, report). The system layer coefficients (v2) are in `office/o6_train/system_layer.json`.
+
+### Added after O7: does it capture each heat gain and loss?
+- **Variable by variable:** cooling load yearly, monthly and hourly, and the peak hour, are within about 1.5% of EnergyPlus. AC size (sum of zone peaks) is about 5% high, and fans are the least accurate end use (about 8% per building). Both of those come from the system layer, not the zones.
+- **One change at a time:** we changed one input at a time (glass, walls, roof, shading, orientation, lighting, setpoint) on 20 offices and compared the change in cooling.
+  - The model moved the right way every time (182/182).
+  - It sized the big effects (sun through glass, window size, shading, lighting, setpoint) within about 2–9%.
+  - The larger % errors only appear on tiny effects, under 2% of the cooling.
+  - It slightly overstates the roof's effect, by about 10–15%.
+- **What it does not do yet:** split the cooling into heat by source (glass, walls, roof, air, people, lights). That needs retraining with those parts as targets.
